@@ -23,4 +23,6 @@ jobs:
           cache: maven
 
       - name: Verify
+        env:
+          TESTCONTAINERS_RYUK_DISABLED: "true"
         run: ./mvnw -B -ntp verify

@@ -32,6 +32,7 @@ class LedgerPropertyTest {
             .withInitScript("db/test-init.sql");
 
     static {
+        System.setProperty("testcontainers.ryuk.disabled", "true");
         POSTGRES.start();
         Flyway.configure()
                 .dataSource(POSTGRES.getJdbcUrl(), "ledger_migrator", "ledger_migrator")
