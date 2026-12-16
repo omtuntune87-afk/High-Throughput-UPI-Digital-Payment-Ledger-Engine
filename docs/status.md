@@ -78,3 +78,7 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 - Key hardening checks covered by tests: refresh reuse revokes family; concurrent refresh same token => exactly 1 success; lockout after repeated failures; unknown-user vs wrong-password same error; VPA masked resolution/no account leak; other user's account/VPA returns 404; no secrets/passwords/tokens in error responses/log capture; OpenAPI exposes auth endpoints and bearer scheme.
 - Decisions: see `docs/adr/006-auth-and-api-foundation.md` and `docs/questions-for-human.md`.
 - Next step: Phase 4 (ledger core) - schema/migrations for journal_entries/journal_lines/ledger_accounts/balance projection, DB triggers for balanced+immutable journals, entry_count check, balance CHECK constraint, repositories/services with SELECT FOR UPDATE in ascending account id order, reconciliation/integrity checks, tests (including overspend race, property invariants).
+
+## Phase 4-5 - Ledger Core + Payments (IN PROGRESS)
+- Status: PLANNED/IN PROGRESS (2026-12-17). Schema scaffolds (V3 ledger core, V4 payments/idempotency/refunds/payment_requests) and ledger domain stubs added; services/controllers/tests pending.
+- Next step: implement ledger posting service (SELECT FOR UPDATE ascending account id order, single DB tx, idempotency/outbox hooks), balance projection, reconciliation query; then transfer/merchant/payment-request/refund/reversal flows; add required concurrency/property/reconciliation tests; run `./mvnw verify`.
