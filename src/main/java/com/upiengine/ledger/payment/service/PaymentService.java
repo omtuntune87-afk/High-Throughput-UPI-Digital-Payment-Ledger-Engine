@@ -22,6 +22,8 @@ import com.upiengine.ledger.payment.domain.TransactionStatus;
 import com.upiengine.ledger.payment.domain.TransactionType;
 import com.upiengine.ledger.payment.repo.IdempotencyRepository;
 import com.upiengine.ledger.payment.repo.PaymentRepository;
+import com.upiengine.ledger.fraud.service.FraudService;
+import com.upiengine.ledger.outbox.service.OutboxService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,9 +39,12 @@ public class PaymentService {
     private final LedgerService ledger;
     private final JsonMapper json;
     private final Clock clock;
+    private final FraudService fraud;
+    private final OutboxService outbox;
 
     public PaymentService(PaymentRepository payments, IdempotencyRepository idempotency, AccountRepository accounts,
-            VpaRepository vpas, LedgerService ledger, JsonMapper json, Clock clock) {
+            VpaRepository vpas, LedgerService ledger, JsonMapper json, Clock clock, FraudService fraud,
+            OutboxService outbox) {
         this.payments = payments;
         this.idempotency = idempotency;
         this.accounts = accounts;
@@ -47,6 +52,8 @@ public class PaymentService {
         this.ledger = ledger;
         this.json = json;
         this.clock = clock;
+        this.fraud = fraud;
+        this.outbox = outbox;
     }
 
     @Transactional
@@ -74,6 +81,7 @@ public class PaymentService {
         payments.updateTransactionStatus(txnId, TransactionStatus.SUCCESS, null, null, now);
         payments.insertStatusHistory(UUID.randomUUID(), txnId, TransactionStatus.PROCESSING, TransactionStatus.SUCCESS, "posted", now);
         PaymentRepository.Txn result = payments.findTransactionById(txnId).orElseThrow();
+        outbox.enqueue("TRANSACTION", txnId, "TRANSACTION_FUNDED", "{\"transactionId\":\"" + txnId + "\",\"status\":\""+result.status().name()+"\"}");
         storeIdempotency(idem.id(), 200, result);
         return result;
     }
@@ -82,6 +90,8 @@ public class PaymentService {
     public PaymentRepository.Txn transfer(UUID userId, UUID fromAccountId, String toVpaHandle, long amountPaise,
             String idempotencyKey, String requestHash, TransactionType type) {
         requirePositive(amountPaise);
+        FraudService.FraudResult fraudResult = fraud.evaluate(userId, amountPaise);
+        fraud.assertAllowed(fraudResult);
         Account from = requireOwnedAccount(userId, fromAccountId);
         var toVpa = vpas.findByHandle(normalizeHandle(toVpaHandle))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.RESOURCE_NOT_FOUND, "Destination VPA not found"));
@@ -109,6 +119,9 @@ public class PaymentService {
                 fromLedger, toLedger, amountPaise, "TXN-" + txnId, idem.id(), 0, null, null, null, now, now);
         payments.insertTransaction(txn);
         payments.insertStatusHistory(UUID.randomUUID(), txnId, null, TransactionStatus.PROCESSING, "transfer", now);
+        if (fraudResult.decision() != FraudService.Decision.ALLOW) {
+            fraud.recordAlert(txnId, userId, fraudResult);
+        }
 
         try {
             ledger.postJournal(txnId, type.name(), List.of(
@@ -122,11 +135,13 @@ public class PaymentService {
             payments.updateTransactionStatus(txnId, TransactionStatus.FAILED, e.code().name(), e.getMessage(), now);
             payments.insertStatusHistory(UUID.randomUUID(), txnId, TransactionStatus.PROCESSING, TransactionStatus.FAILED, e.code().name(), now);
             PaymentRepository.Txn failed = payments.findTransactionById(txnId).orElseThrow();
+        outbox.enqueue("TRANSACTION", txnId, "TRANSACTION_FAILED", "{\"transactionId\":\"" + txnId + "\",\"status\":\"FAILED\"}");
             storeIdempotency(idem.id(), 200, failed);
             return failed;
         }
 
         PaymentRepository.Txn result = payments.findTransactionById(txnId).orElseThrow();
+        outbox.enqueue("TRANSACTION", txnId, "TRANSACTION_COMPLETED", "{\"transactionId\":\"" + txnId + "\",\"status\":\""+result.status().name()+"\"}");
         storeIdempotency(idem.id(), 200, result);
         return result;
     }
@@ -183,6 +198,7 @@ public class PaymentService {
         }
 
         PaymentRepository.Txn result = payments.findTransactionById(txnId).orElseThrow();
+        outbox.enqueue("TRANSACTION", txnId, "REFUND_COMPLETED", "{\"transactionId\":\"" + txnId + "\",\"status\":\"" + result.status().name() + "\"}");
         storeIdempotency(idem.id(), 200, result);
         return result;
     }

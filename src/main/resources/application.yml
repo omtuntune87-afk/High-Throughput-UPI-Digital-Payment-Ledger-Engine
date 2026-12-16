@@ -1,6 +1,8 @@
 spring:
   application:
     name: upi-payment-ledger-engine
+  autoconfigure:
+    exclude: ${KAFKA_AUTOCONFIG_EXCLUDE:org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration}
   datasource:
     url: ${LEDGER_DB_URL:jdbc:postgresql://localhost:5432/ledger}
     username: ${LEDGER_APP_USER:ledger_app}
@@ -27,6 +29,13 @@ spring:
   web:
     resources:
       add-mappings: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP:ledger-engine}
+      auto-offset-reset: earliest
+    producer:
+      acks: all
 
 server:
   port: ${SERVER_PORT:8080}
@@ -43,7 +52,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
   endpoint:
     health:
       probes:
@@ -81,3 +90,10 @@ ledger:
       enabled: ${AUTH_RATE_LIMIT_ENABLED:true}
       auth-requests-per-minute: ${AUTH_RATE_LIMIT_PER_MINUTE:20}
       trust-forwarded-for: ${AUTH_RATE_LIMIT_TRUST_XFF:false}
+  kafka:
+    enabled: ${KAFKA_ENABLED:false}
+  outbox:
+    publish-delay-ms: ${OUTBOX_PUBLISH_DELAY_MS:1000}
+  fraud:
+    max-amount-paise: ${FRAUD_MAX_AMOUNT_PAISE:5000000}
+    velocity-max-per-minute: ${FRAUD_VELOCITY_MAX_PER_MINUTE:5}
