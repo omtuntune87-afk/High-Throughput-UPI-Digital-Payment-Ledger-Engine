@@ -234,6 +234,25 @@ class Phase3AuthAccountIT extends PostgresIntegrationTest {
         return mockMvc.perform(req).andExpect(status().is(expectedStatus)).andReturn();
     }
 
+    @Test
+    void accountsTableHasNoBalanceColumnAndRegistrationCreatesOnlyUserRole() throws Exception {
+        Long balanceColumns = jdbc.sql("""
+                SELECT COUNT(*) FROM information_schema.columns
+                WHERE table_schema='ledger' AND table_name='accounts' AND column_name='balance'
+                """).query(Long.class).single();
+        assertThat(balanceColumns).isZero();
+
+        postJson("/api/v1/auth/register", Map.of("email", "rolecheck@example.com", "password", "password-123"), null, 201);
+        List<String> roles = jdbc.sql("""
+                SELECT r.name FROM ledger.roles r
+                JOIN ledger.user_roles ur ON ur.role_id=r.id
+                JOIN ledger.users u ON u.id=ur.user_id
+                WHERE u.email='rolecheck@example.com'
+                ORDER BY r.name
+                """).query(String.class).list();
+        assertThat(roles).containsExactly("ROLE_USER");
+    }
+
     private Map read(MvcResult result) throws Exception {
         String content = result.getResponse().getContentAsString();
         if (content == null || content.isBlank()) return Map.of();
