@@ -1,0 +1,29 @@
+# Maven
+/target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+
+# OS
+.DS_Store
+
+# Logs/temp
+*.log
+/tmp/
+
+# Local secrets / env
+.env
+.env.*
+!.env.example
+
+# App local overrides
+application-local.yml
+application-local.yaml
+application-local.properties
