@@ -3,7 +3,7 @@
 This file tracks implementation status factually.  
 Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 
-**Last updated:** 2026-12-16 (Phase 2 foundation implemented locally; CI confirmation pending)
+**Last updated:** 2026-12-16 (Phase 2 foundation complete; starting Phase 3)
 
 ## Summary
 
@@ -18,7 +18,7 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 | Phase | Status | Notes |
 |---|---|---|
 | Phase 1 - Analysis / ADRs | IMPLEMENTED (docs only) | Assessment, status tracker, and ADRs 001-004 created. No code. |
-| Phase 2 - Foundation | TESTED (local) | Maven wrapper + Spring Boot 4.1.3 scaffold, Docker Compose Postgres (healthcheck), Flyway V1 baseline with migrator/app DB role separation, safe `ApiError` handler + correlation IDs, ECS JSON logging, Actuator health/liveness/readiness, ArchUnit + unit tests + Testcontainers startup/migration IT. Local `./mvnw verify` passed; local smoke passed. CI push/green confirmation pending. |
+| Phase 2 - Foundation | TESTED | Maven wrapper + Spring Boot 4.1.3 scaffold, Docker Compose Postgres (healthcheck), Flyway V1 baseline with migrator/app DB role separation, safe `ApiError` handler + correlation IDs, ECS JSON logging, Actuator health/liveness/readiness, ArchUnit + unit tests + Testcontainers startup/migration IT. Local `./mvnw verify` passed; local smoke passed; GitHub Actions verify run 49854076607 green. |
 | Phase 3 - Users and accounts | PLANNED | Auth, roles, accounts, VPA, API versioning, OpenAPI. |
 | Phase 4/5 - Payment and ledger | PLANNED | Build together: ledger first, then transfer/idempotency/locking/refunds/reversals. |
 | Phase 6 - Advanced | PLANNED | Pending recovery, outbox, Kafka, fraud, settlement, integrity job, admin/metrics. |
@@ -44,7 +44,7 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 | Actuator health/liveness/readiness | TESTED (local) | Exposed health/info only; local curl and Testcontainers IT returned UP. |
 | ArchUnit boundary test | TESTED (local) | Package boundary/cycle rules passed in `./mvnw verify`. |
 | Testcontainers startup/migration IT | TESTED (local) | `PostgresFlywayStartupIT` passed with real Postgres container and role checks. |
-| GitHub Actions verify workflow | IMPLEMENTED | `.github/workflows/verify.yml` added; push/green run not yet confirmed in this session. |
+| GitHub Actions verify workflow | TESTED | `.github/workflows/verify.yml` green on push (`gh run` 49854076607, 2026-12-16). |
 | Auth/users/roles/refresh tokens | PLANNED | Not started. |
 | Accounts/VPA | PLANNED | Not started. |
 | Ledger (journals/entries/balances) | PLANNED | Not started. |
@@ -66,3 +66,6 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 | Date | Command | Result | Notes |
 |---|---|---|---|
 | 2026-12-14 | N/A | N/A | Phase 1 documentation only; no application build/tests to run. |
+| 2026-12-16 | `./mvnw verify` | PASS | Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 (surefire: 3 ArchUnit + 4 GlobalExceptionHandlerTest + 4 CorrelationIdFilterTest; failsafe: 3 PostgresFlywayStartupIT). BUILD SUCCESS. |
+| 2026-12-16 | Local smoke (`docker compose up -d db`, `./mvnw spring-boot:run`, curl health/readiness/liveness + missing route) | PASS | Health/readiness/liveness returned UP; missing route returned safe 404 ApiError with correlationId; ECS JSON log contained `correlation_id`. |
+| 2026-12-16 | GitHub Actions `verify` (run 49854076607) | PASS | Workflow green on push to main. |
