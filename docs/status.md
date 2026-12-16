@@ -79,10 +79,11 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 - Decisions: see `docs/adr/006-auth-and-api-foundation.md` and `docs/questions-for-human.md`.
 - Next step: Phase 4 (ledger core) - schema/migrations for journal_entries/journal_lines/ledger_accounts/balance projection, DB triggers for balanced+immutable journals, entry_count check, balance CHECK constraint, repositories/services with SELECT FOR UPDATE in ascending account id order, reconciliation/integrity checks, tests (including overspend race, property invariants).
 
-## Phase 4-5 - Ledger Core + Payments (DONE locally, CI pending)
-- Status: IMPLEMENTED/TESTED locally (2026-12-17). CI pending.
+## Phase 4-5 - Ledger Core + Payments (DONE)
+- Status: IMPLEMENTED/TESTED (2026-12-17). CI green.
 - Scope: V3 ledger core (ledger_accounts, account_balances, journal_entries, journal_lines, immutable triggers, balanced deferred trigger, entry_count check, non-negative balance trigger, seeded system accounts); V4 payments (transactions, idempotency_records, payment_requests, refunds, status history). Ledger posting service locks balance rows in ascending ledger_account_id order (`SELECT ... FOR UPDATE`), posts journal+lines+projection atomically, no network/broker calls in tx. Flows: fund (simulated), transfer, merchant payment, refund (partial), payment request create/accept/decline.
 - Evidence (local, 2026-12-17): `DOCKER_HOST=unix:///Users/om/.docker/run/docker.sock ./mvnw -o verify` -> BUILD SUCCESS. Surefire: 19 tests, 0 failures, 0 errors. Failsafe: 19 tests, 0 failures, 0 errors (PostgresFlywayStartupIT 3, Phase3AuthAccountIT 9, Phase45LedgerPaymentIT 7).
+- CI: https://github.com/omtuntune87-afk/High-Throughput-UPI-Digital-Payment-Ledger-Engine/actions/runs/49898836048 (head 9b78aef) success. Prior CI run 49897394727 failed due to Docker Hub auth pull issue on runner; fixed by disabling Testcontainers Ryuk and clearing stale docker auth in workflow.
 - Required tests covered: ₹1000 balance with ₹800 and ₹700 parallel => exactly 1 SUCCESS, 1 FAILED, final balance correct; concurrent duplicate idempotency key does not double-spend; concurrent refunds cannot exceed original amount; jqwik property test (25 tries) preserves debits==credits, no negative balances, projection==sum(entries); reconciliation test detects manually corrupted balance.
 - Decisions: see `docs/adr/007-ledger-and-payments.md`.
-- Next step: commit/push and confirm CI green; then Phase 6 (simulated network/PENDING recovery, outbox publisher, Kafka, fraud rules, notifications, audit, integrity job, settlement, admin endpoints/dashboard, Prometheus/Grafana).
+- Next step: Phase 6 (simulated network/PENDING recovery, outbox publisher, Kafka, fraud rules, notifications, audit, integrity job, settlement, admin endpoints/dashboard, Prometheus/Grafana).
