@@ -8,6 +8,7 @@ import com.upiengine.ledger.account.web.AccountDtos.AccountResponse;
 import com.upiengine.ledger.account.web.AccountDtos.CreateAccountRequest;
 import com.upiengine.ledger.account.web.AccountDtos.CreateVpaRequest;
 import com.upiengine.ledger.account.web.AccountDtos.VpaResponse;
+import com.upiengine.ledger.ledger.service.LedgerService;
 import com.upiengine.ledger.security.SecurityUser;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -26,9 +27,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AccountController {
 
     private final AccountService accounts;
+    private final LedgerService ledger;
 
-    public AccountController(AccountService accounts) {
+    public AccountController(AccountService accounts, LedgerService ledger) {
         this.accounts = accounts;
+        this.ledger = ledger;
     }
 
     @PostMapping
@@ -57,6 +60,14 @@ public class AccountController {
     @GetMapping("/{accountId}/vpas")
     public List<VpaResponse> listVpas(@PathVariable UUID accountId, Authentication authentication) {
         return accounts.listVpas(principal(authentication).id(), accountId);
+    }
+
+    @GetMapping("/{accountId}/balance")
+    public java.util.Map<String, Object> balance(@PathVariable UUID accountId, Authentication authentication) {
+        // ownership check
+        accounts.getAccount(principal(authentication).id(), accountId);
+        long balancePaise = ledger.getBalanceForUserAccount(accountId);
+        return java.util.Map.of("accountId", accountId, "balancePaise", balancePaise, "currency", "INR");
     }
 
     private SecurityUser principal(Authentication authentication) {

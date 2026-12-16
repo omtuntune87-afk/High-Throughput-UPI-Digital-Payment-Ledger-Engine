@@ -19,6 +19,7 @@ import com.upiengine.ledger.account.web.AccountDtos.CreateVpaRequest;
 import com.upiengine.ledger.account.web.AccountDtos.VpaResponse;
 import com.upiengine.ledger.common.error.ApiException;
 import com.upiengine.ledger.common.error.ErrorCode;
+import com.upiengine.ledger.ledger.service.LedgerService;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -28,11 +29,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class AccountService {
     private final AccountRepository accounts;
     private final VpaRepository vpas;
+    private final LedgerService ledgerService;
     private final Clock clock;
 
-    public AccountService(AccountRepository accounts, VpaRepository vpas, Clock clock) {
+    public AccountService(AccountRepository accounts, VpaRepository vpas, LedgerService ledgerService, Clock clock) {
         this.accounts = accounts;
         this.vpas = vpas;
+        this.ledgerService = ledgerService;
         this.clock = clock;
     }
 
@@ -42,6 +45,7 @@ public class AccountService {
         Account account = new Account(UUID.randomUUID(), userId, AccountType.valueOf(request.accountType()),
                 AccountStatus.ACTIVE, request.currency(), now, now, 0);
         accounts.insert(account);
+        ledgerService.ensureUserWalletLedgerAccount(account.id());
         return toResponse(account);
     }
 
