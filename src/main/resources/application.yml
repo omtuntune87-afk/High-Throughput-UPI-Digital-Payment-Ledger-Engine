@@ -64,3 +64,20 @@ logging:
     root: INFO
     org.springframework: INFO
     com.upiengine.ledger: INFO
+
+ledger:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:}
+      issuer: ${JWT_ISSUER:upi-ledger-engine}
+      audience: ${JWT_AUDIENCE:upi-ledger-api}
+      access-token-ttl: ${JWT_ACCESS_TTL:PT15M}
+    refresh:
+      ttl: ${REFRESH_TOKEN_TTL:P7D}
+    lockout:
+      max-failures: ${AUTH_LOCKOUT_MAX_FAILURES:5}
+      duration: ${AUTH_LOCKOUT_DURATION:PT15M}
+    rate-limit:
+      enabled: ${AUTH_RATE_LIMIT_ENABLED:true}
+      auth-requests-per-minute: ${AUTH_RATE_LIMIT_PER_MINUTE:20}
+      trust-forwarded-for: ${AUTH_RATE_LIMIT_TRUST_XFF:false}

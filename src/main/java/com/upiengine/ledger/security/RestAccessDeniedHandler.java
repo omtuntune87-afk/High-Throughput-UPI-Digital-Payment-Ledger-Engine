@@ -1,0 +1,52 @@
+package com.upiengine.ledger.security;
+
+import java.io.IOException;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+
+import com.upiengine.ledger.common.error.ApiError;
+import com.upiengine.ledger.common.error.ErrorCode;
+import com.upiengine.ledger.common.web.CorrelationIdFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.MDC;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
+
+@Component
+public class RestAccessDeniedHandler implements AccessDeniedHandler {
+    private final Clock clock;
+    private final JsonMapper jsonMapper;
+
+    public RestAccessDeniedHandler(Clock clock, JsonMapper jsonMapper) {
+        this.clock = clock;
+        this.jsonMapper = jsonMapper;
+    }
+
+    @Override
+    public void handle(HttpServletRequest request, HttpServletResponse response,
+            AccessDeniedException accessDeniedException) throws IOException {
+        String correlationId = correlationId(request);
+        ApiError body = new ApiError(Instant.now(clock), HttpStatus.FORBIDDEN.value(),
+                HttpStatus.FORBIDDEN.getReasonPhrase(), ErrorCode.ACCESS_DENIED.name(),
+                "Access denied", request.getRequestURI(), correlationId, List.of());
+        response.setStatus(HttpStatus.FORBIDDEN.value());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setHeader(CorrelationIdFilter.HEADER_NAME, correlationId);
+        jsonMapper.writeValue(response.getOutputStream(), body);
+    }
+
+    private String correlationId(HttpServletRequest request) {
+        Object attr = request.getAttribute(CorrelationIdFilter.REQUEST_ATTRIBUTE);
+        if (attr instanceof String s && !s.isBlank()) {
+            return s;
+        }
+        String mdc = MDC.get(CorrelationIdFilter.MDC_KEY);
+        return (mdc == null || mdc.isBlank()) ? "unknown" : mdc;
+    }
+}
