@@ -58,6 +58,7 @@ class PostgresFlywayStartupIT {
         registry.add("spring.flyway.url", POSTGRES::getJdbcUrl);
         registry.add("spring.flyway.user", () -> MIGRATOR_USER);
         registry.add("spring.flyway.password", () -> MIGRATOR_PASSWORD);
+        registry.add("ledger.security.jwt.secret", () -> "test-secret-test-secret-test-secret-32-bytes");
     }
 
     @Autowired

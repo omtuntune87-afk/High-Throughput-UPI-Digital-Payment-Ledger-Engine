@@ -69,3 +69,11 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 | 2026-12-16 | `./mvnw verify` | PASS | Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 (surefire: 3 ArchUnit + 4 GlobalExceptionHandlerTest + 4 CorrelationIdFilterTest; failsafe: 3 PostgresFlywayStartupIT). BUILD SUCCESS. |
 | 2026-12-16 | Local smoke (`docker compose up -d db`, `./mvnw spring-boot:run`, curl health/readiness/liveness + missing route) | PASS | Health/readiness/liveness returned UP; missing route returned safe 404 ApiError with correlationId; ECS JSON log contained `correlation_id`. |
 | 2026-12-16 | GitHub Actions `verify` (run 49854076607) | PASS | Workflow green on push to main. |
+
+## Phase 3 - Users, Auth, Accounts, VPAs (IN PROGRESS locally, pending CI)
+- Status: IMPLEMENTED/TESTED locally (2026-12-17). CI pending.
+- Scope: users/roles, Argon2id password hashing, JWT access tokens (HS256, iss/aud/exp validation, <=15m TTL, secret required), refresh tokens (opaque, SHA-256 hash stored), rotation with reuse detection (family revoke), login lockout, in-memory rate limiting, accounts (CUSTOMER/MERCHANT, INR, no balance column), VPAs (lowercased, strict validation, case-insensitive unique), `/api/v1` APIs, OpenAPI.
+- Evidence (local, 2026-12-17): `DOCKER_HOST=unix:///Users/om/.docker/run/docker.sock ./mvnw -o verify` -> BUILD SUCCESS. Surefire: 18 tests, 0 failures, 0 errors (includes JwtServiceTest, TokenHashServiceTest, NoSecretsInLogsTest, existing foundation tests). Failsafe: 11 tests, 0 failures, 0 errors (PostgresFlywayStartupIT 3, Phase3AuthAccountIT 8).
+- Key hardening checks covered by tests: refresh reuse revokes family; concurrent refresh same token => exactly 1 success; lockout after repeated failures; unknown-user vs wrong-password same error; VPA masked resolution/no account leak; other user's account/VPA returns 404; no secrets/passwords/tokens in error responses/log capture; OpenAPI exposes auth endpoints and bearer scheme.
+- Decisions: see `docs/adr/006-auth-and-api-foundation.md` and `docs/questions-for-human.md`.
+- Next step: commit Phase 3 in small commits, push, confirm GitHub Actions green; then start Phase 4 (ledger core).

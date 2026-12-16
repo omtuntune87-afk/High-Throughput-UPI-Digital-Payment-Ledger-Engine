@@ -1,0 +1,16 @@
+ledger:
+  security:
+    jwt:
+      secret: test-secret-test-secret-test-secret-32-bytes
+      issuer: upi-ledger-engine-test
+      audience: upi-ledger-api-test
+      access-token-ttl: PT15M
+    refresh:
+      ttl: P7D
+    lockout:
+      max-failures: 5
+      duration: PT15M
+    rate-limit:
+      enabled: true
+      auth-requests-per-minute: 100
+      trust-forwarded-for: false
