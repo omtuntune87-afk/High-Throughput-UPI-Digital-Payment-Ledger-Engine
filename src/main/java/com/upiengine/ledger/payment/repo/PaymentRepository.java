@@ -121,6 +121,13 @@ public class PaymentRepository {
                 .list();
     }
 
+    public List<UUID> findPendingTransactionIds(int limit) {
+        return jdbc.sql("SELECT id FROM ledger.transactions WHERE status='PENDING' ORDER BY created_at LIMIT :limit")
+                .param("limit", limit)
+                .query(UUID.class)
+                .list();
+    }
+
     public void insertPaymentRequest(PaymentRequest pr) {
         jdbc.sql("""
                 INSERT INTO ledger.payment_requests

@@ -14,3 +14,10 @@ ledger:
       enabled: true
       auth-requests-per-minute: 100
       trust-forwarded-for: false
+  scheduling:
+    enabled: false
+  outbox:
+    publisher:
+      enabled: false
+  recovery:
+    enabled: false

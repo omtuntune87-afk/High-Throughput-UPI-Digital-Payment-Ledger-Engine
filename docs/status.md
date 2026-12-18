@@ -87,3 +87,10 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 - Required tests covered: ₹1000 balance with ₹800 and ₹700 parallel => exactly 1 SUCCESS, 1 FAILED, final balance correct; concurrent duplicate idempotency key does not double-spend; concurrent refunds cannot exceed original amount; jqwik property test (25 tries) preserves debits==credits, no negative balances, projection==sum(entries); reconciliation test detects manually corrupted balance.
 - Decisions: see `docs/adr/007-ledger-and-payments.md`.
 - Next step: Phase 6 (simulated network/PENDING recovery, outbox publisher, Kafka, fraud rules, notifications, audit, integrity job, settlement, admin endpoints/dashboard, Prometheus/Grafana).
+
+## Phase 6 - Advanced (IN PROGRESS)
+- Status: PARTIALLY IMPLEMENTED/TESTED locally (2026-12-18). CI pending for latest checkpoint.
+- Implemented: V5 schema (fraud_alerts, audit_logs, notifications, processed_events, settlement_batches). Fraud rule evaluation (hard-limit BLOCK, velocity/amount REVIEW flags) wired into transfer. Outbox enqueue on fund/transfer/refund + scheduled simulated publisher. Simulated network client with timeout/success/failure; external transfer moves funds to SUSPENSE and commits PENDING on timeout; recovery scheduler/endpoint settles or releases. Admin endpoints for transaction lookup/fraud alerts; actuator prometheus exposure.
+- Tests (local, 2026-12-18): `./mvnw -o clean verify` BUILD SUCCESS. Surefire 21, Failsafe 21 (includes Phase6OpsIT: timeout->PENDING->recovery settles; fraud hard-limit blocks transfer).
+- Remaining in Phase 6: Kafka producer/consumer + DLQ (conditional), notifications delivery path, audit logging wired into flows, integrity verification job, daily settlement simulation job, admin dashboard page, Grafana dashboard/compose, more failure/recovery tests.
+- Next step: implement integrity verification job + settlement job + wire audit logging + notifications, then Kafka conditional publisher/consumer/DLQ, then admin dashboard + Grafana, then tests and verify.
