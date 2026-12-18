@@ -12,15 +12,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @ConditionalOnProperty(name = "ledger.outbox.publisher.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "ledger.kafka.enabled", havingValue = "false", matchIfMissing = true)
 public class OutboxPublisher {
     private static final Logger log = LoggerFactory.getLogger(OutboxPublisher.class);
     private final OutboxService outbox;
-    private final boolean kafkaEnabled;
 
-    public OutboxPublisher(OutboxService outbox,
-            @Value("${ledger.kafka.enabled:false}") boolean kafkaEnabled) {
+    public OutboxPublisher(OutboxService outbox) {
         this.outbox = outbox;
-        this.kafkaEnabled = kafkaEnabled;
     }
 
     @Scheduled(fixedDelayString = "${ledger.outbox.publish-delay-ms:1000}")
@@ -28,12 +26,9 @@ public class OutboxPublisher {
     public void publishPending() {
         List<OutboxService.OutboxEvent> events = outbox.fetchUnpublished(50);
         for (OutboxService.OutboxEvent event : events) {
-            // SIMULATED publisher: when Kafka is disabled, mark as published (logged delivery).
-            // When Kafka is enabled, a Kafka-backed publisher bean should be used instead.
-            if (!kafkaEnabled) {
-                log.info("SIMULATED outbox publish eventId={} type={} aggregate={}", event.id(), event.eventType(), event.aggregateId());
-                outbox.markPublished(event.id());
-            }
+            // SIMULATED publisher: no Kafka configured, mark as published (logged delivery).
+            log.info("SIMULATED outbox publish eventId={} type={} aggregate={}", event.id(), event.eventType(), event.aggregateId());
+            outbox.markPublished(event.id());
         }
     }
 }
