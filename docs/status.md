@@ -118,4 +118,5 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 - `spring.autoconfigure.exclude` now excludes `org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration`; no startup generated-password log for the default user.
 - Test: `DefaultSecurityUserDisabledIT.contextHasNoDefaultSpringSecurityUser` asserts no `UserDetailsService` bean and no `inMemoryUserDetailsManager` bean.
 - Evidence (local): targeted Failsafe run, 1 test, 0 failures/errors.
+- CI note: first verify run (50366769212) was red from `AdminRoleAccessIT.clean()` FK delete ordering (pre-existing test-isolation bug). Fixed cleanup order without weakening assertions; local `./mvnw -o clean verify` then passed.
 - Next step: item 2 (springdoc disabled by default, enabled only in the `dev` profile).

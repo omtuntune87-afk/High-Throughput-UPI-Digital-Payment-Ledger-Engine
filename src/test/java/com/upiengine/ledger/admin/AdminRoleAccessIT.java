@@ -24,9 +24,23 @@ class AdminRoleAccessIT extends PostgresIntegrationTest {
 
     @BeforeEach
     void clean() {
+        jdbc.sql("DELETE FROM ledger.outbox_events").update();
+        jdbc.sql("DELETE FROM ledger.notifications").update();
+        jdbc.sql("DELETE FROM ledger.audit_logs").update();
+        jdbc.sql("DELETE FROM ledger.fraud_alerts").update();
+        jdbc.sql("DELETE FROM ledger.processed_events").update();
+        jdbc.sql("DELETE FROM ledger.refunds").update();
+        jdbc.sql("DELETE FROM ledger.transaction_status_history").update();
+        jdbc.sql("DELETE FROM ledger.payment_requests").update();
+        jdbc.sql("DELETE FROM ledger.idempotency_records").update();
+        jdbc.sql("DELETE FROM ledger.transactions").update();
+        jdbc.sql("DELETE FROM ledger.account_balances WHERE ledger_account_id NOT IN (SELECT id FROM ledger.ledger_accounts WHERE code IN ('SYSTEM_CASH','SUSPENSE','MERCHANT_CLEARING'))").update();
+        jdbc.sql("DELETE FROM ledger.ledger_accounts WHERE code NOT IN ('SYSTEM_CASH','SUSPENSE','MERCHANT_CLEARING') AND NOT EXISTS (SELECT 1 FROM ledger.journal_lines jl WHERE jl.ledger_account_id = ledger.ledger_accounts.id)").update();
+        jdbc.sql("DELETE FROM ledger.vpas").update();
+        jdbc.sql("DELETE FROM ledger.accounts a WHERE NOT EXISTS (SELECT 1 FROM ledger.ledger_accounts la WHERE la.account_id = a.id)").update();
         jdbc.sql("DELETE FROM ledger.refresh_tokens").update();
         jdbc.sql("DELETE FROM ledger.user_roles").update();
-        jdbc.sql("DELETE FROM ledger.users").update();
+        jdbc.sql("DELETE FROM ledger.users u WHERE NOT EXISTS (SELECT 1 FROM ledger.accounts a WHERE a.user_id = u.id)").update();
     }
 
     @Test
