@@ -65,3 +65,29 @@ All planned phases (1-8) were implemented in this repository as a **SIMULATED** 
 - `docs/backup-restore-drill.md`
 - `docs/threat-model.md`
 - `docs/adr/`
+
+## Hardening pass (2026-12-19)
+
+### Test audit (named)
+- Overspend race (₹800 vs ₹700 on ₹1000): `Phase45LedgerPaymentIT.concurrentOverspendAllowsOnlyOneSuccess` — confirmed fails when LedgerService insufficient-funds guard removed (expected 1 failure but got 0).
+- Concurrent duplicate requests: `Phase45LedgerPaymentIT.concurrentDuplicateRequestsDoNotDoubleSpend` — confirmed fails when idempotency guard broken (double-spend observed, balance 30000 instead of 40000).
+- Concurrent refunds: `Phase45LedgerPaymentIT.concurrentRefundsCannotExceedOriginalAmount` — strengthened (extra merchant funds so balance alone cannot mask over-refund). Confirmed fails when cap guard removed (DB constraint/flow rejects; test fails).
+- Reconciliation detects corrupted balance: `Phase45LedgerPaymentIT.reconciliationDetectsManualCorruption` — detects manual balance tamper.
+- jqwik invariants: `LedgerPropertyTest.randomTransfersPreserveLedgerInvariants` — property test (25 tries) for debits==credits, no negative balances, projection==sum(entries).
+
+### Additional hardening
+- Added `Phase45HardeningIT.failedPaymentLeavesNoJournalNoEntriesAndNoBalanceChange` (noRollbackFor/failed-payment audit).
+- Added `AdminRoleAccessIT.nonAdminCannotAccessAdminEndpoints`.
+- Fixed refund race handling to avoid 500 on DB cap race (conditional atomic increment + clean conflict path).
+- Added JaCoCo report + coverage check in verify (passes).
+- Added ADR 009, API versioning/secrets/partitioning docs, README "what is/isn't implemented" table.
+
+### Not fully completed (honest)
+- Real Testcontainers Kafka broker test (publish/consume/duplicate/poison DLQ, stop Kafka mid-publish): **PLANNED** (mock KafkaTemplate + real Postgres idempotency/DLQ logic test exists).
+- Stop/restart Postgres container during ongoing payment load then reconcile: **PLANNED** (DB mid-transaction kill chaos test exists).
+- 5-minute k6 suite (4 scenarios): **PLANNED/PARTIAL** (20s real run recorded in `docs/perf/report.md`; suite scripts not expanded to 5-min runs).
+- Dependency/container scan blocking for HIGH/CRITICAL: **PARTIAL** (Trivy workflow exists; set to report/non-blocking after CI 429/action issues; ignore policy documented). Container image build+scan not added.
+- Full demo script from fresh clone: **NOT RUN** in this pass.
+
+### Verification
+- `./mvnw clean verify` => BUILD SUCCESS (2026-12-19 local). Surefire 22, Failsafe 27, 0 failures, 0 errors, 0 skipped. JaCoCo coverage check passed.

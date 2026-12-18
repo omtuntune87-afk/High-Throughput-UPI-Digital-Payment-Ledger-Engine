@@ -71,13 +71,18 @@ public class PaymentRepository {
                 .update();
     }
 
-    public void incrementRefundedAmount(UUID id, long deltaPaise, Instant now) {
-        jdbc.sql("""
+    /**
+     * Atomically increments refunded amount only when it stays within original amount.
+     * Returns 1 if reserved, 0 if it would exceed cap.
+     */
+    public int incrementRefundedAmount(UUID id, long deltaPaise, long originalAmountPaise, Instant now) {
+        return jdbc.sql("""
                 UPDATE ledger.transactions
                 SET refunded_amount_paise = refunded_amount_paise + :delta, updated_at=:now
-                WHERE id=:id
+                WHERE id=:id AND refunded_amount_paise + :delta <= :original
                 """)
                 .param("delta", deltaPaise)
+                .param("original", originalAmountPaise)
                 .param("now", Timestamp.from(now))
                 .param("id", id)
                 .update();

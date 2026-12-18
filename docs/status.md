@@ -104,4 +104,10 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 - Status: IMPLEMENTED/TESTED locally (2026-12-18). Verify CI green (run 50359938522, b4ae56a). Security-scan green (run 50359938781).
 - Implemented: `Dockerfile` + `docker-compose.full.yml` (full-stack local), `.dockerignore`, demo script (`scripts/demo.sh`), backup/restore drill recorded (`docs/backup-restore-drill.md`), threat model (`docs/threat-model.md`), Mermaid diagrams (`docs/diagrams.md`), ADR 008, README with accurate CI badge and SIMULATED disclaimer, security scan workflow (`.github/workflows/security-scan.yml`, Trivy fs scan report).
 - Limits: image not built in CI; Trivy scan reports but does not fail build (educational). No real NPCI/UPI/bank integration.
-- Next step: none (all planned phases complete). See `docs/overnight-report.md`.
+
+## Hardening pass (2026-12-19)
+- Status: PARTIALLY COMPLETE (factual).
+- Done/Tested: audited named tests (overspend race, concurrent duplicates, concurrent refunds, reconciliation corruption, jqwik invariants) and confirmed failure when guarded logic removed (temporary break/restore). Strengthened refund-cap test to prevent balance masking. Added `Phase45HardeningIT.failedPaymentLeavesNoJournalNoEntriesAndNoBalanceChange` and `AdminRoleAccessIT.nonAdminCannotAccessAdminEndpoints`. Fixed refund race to return clean conflict (no 500 from DB cap race). JaCoCo report+check added (verify passes). ADR 009 + API versioning/secrets/partitioning docs + README what-is/is-not table added.
+- PLANNED (not completed): real Testcontainers Kafka broker test (publish/consume/duplicate/poison DLQ, stop Kafka mid-publish/outbox retry proof); stop/restart Postgres during ongoing payment load then reconcile; 5-minute k6 suite for all 4 scenarios; blocking HIGH/CRITICAL dependency+container image scan gate; full demo script run from fresh clone.
+- Verification (local, 2026-12-19): `./mvnw clean verify` BUILD SUCCESS. Surefire 22, Failsafe 27, 0 failures, 0 errors, 0 skipped. JaCoCo check passed.
+- Next step: implement remaining PLANNED hardening items (real Kafka broker Testcontainers test, restart-Postgres-during-payments chaos test, 5-min k6 suite, blocking scan+container gate, fresh-clone demo run), then push and confirm CI green.

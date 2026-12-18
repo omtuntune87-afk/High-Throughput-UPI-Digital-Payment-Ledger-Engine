@@ -187,6 +187,12 @@ public class PaymentService {
         payments.insertTransaction(txn);
         payments.insertStatusHistory(UUID.randomUUID(), txnId, null, TransactionStatus.PROCESSING, "refund", now);
 
+        // Atomic reserve (no constraint throw): prevents concurrent over-refund race.
+        int reserved = payments.incrementRefundedAmount(originalTxnId, amountPaise, original.amountPaise(), now);
+        if (reserved == 0) {
+            throw new ApiException(HttpStatus.CONFLICT, ErrorCode.CONFLICT, "Refund exceeds original amount");
+        }
+
         try {
             ledger.postJournal(txnId, "REFUND", List.of(
                     new JournalLineCommand(original.toLedgerAccount(), EntryDirection.DEBIT, amountPaise),
@@ -195,7 +201,6 @@ public class PaymentService {
             payments.updateTransactionStatus(txnId, TransactionStatus.SUCCESS, null, null, now);
             payments.insertStatusHistory(UUID.randomUUID(), txnId, TransactionStatus.PROCESSING, TransactionStatus.SUCCESS, "posted", now);
             payments.insertRefund(UUID.randomUUID(), originalTxnId, txnId, amountPaise, now);
-            payments.incrementRefundedAmount(originalTxnId, amountPaise, now);
             // mark original as REFUNDED if fully refunded
             PaymentRepository.Txn refreshed = payments.findTransactionById(originalTxnId).orElseThrow();
             if (refreshed.refundedAmountPaise() >= refreshed.amountPaise()) {
@@ -203,6 +208,8 @@ public class PaymentService {
                 payments.insertStatusHistory(UUID.randomUUID(), originalTxnId, original.status(), TransactionStatus.REFUNDED, "fully refunded", now);
             }
         } catch (ApiException e) {
+            // Compensate reserved amount; safe because original row is locked in this tx.
+            payments.incrementRefundedAmount(originalTxnId, -amountPaise, original.amountPaise(), now);
             payments.updateTransactionStatus(txnId, TransactionStatus.FAILED, e.code().name(), e.getMessage(), now);
             payments.insertStatusHistory(UUID.randomUUID(), txnId, TransactionStatus.PROCESSING, TransactionStatus.FAILED, e.code().name(), now);
             PaymentRepository.Txn failed = payments.findTransactionById(txnId).orElseThrow();

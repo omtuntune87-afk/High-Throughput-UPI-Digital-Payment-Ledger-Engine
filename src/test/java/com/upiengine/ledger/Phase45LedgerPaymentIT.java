@@ -224,6 +224,8 @@ class Phase45LedgerPaymentIT extends PostgresIntegrationTest {
         createVpa(payer, payerAcc, "rpayer@sim");
         createVpa(merchant, merchAcc, "shop@sim");
         fund(payer, payerAcc, 100000, "fund-refund");
+        // Extra merchant funds ensure balance alone does not block over-refund; cap must.
+        fund(merchant, merchAcc, 50000, "fund-merchant-extra");
 
         MvcResult pay = postJson("/api/v1/payments/merchant",
                 Map.of("fromAccountId", payerAcc, "toVpa", "shop@sim", "amountPaise", 100000),
@@ -262,14 +264,15 @@ class Phase45LedgerPaymentIT extends PostgresIntegrationTest {
 
         assertThat(success).isEqualTo(1);
         // the other may be FAILED business response (201 with FAILED status) or 409 depending on timing
-        assertThat(success + failed + results.stream().filter(r -> r.getResponse().getStatus() == 409).count()).isEqualTo(2);
+        long total = success + failed + results.stream().filter(r -> r.getResponse().getStatus() == 409).count();
+        assertThat(total).isEqualTo(2);
 
         // payer should have received only one refund
         long payerBalance = getBalance(payer, payerAcc);
         assertThat(payerBalance).isIn(70000L, 80000L);
-        // merchant should have remaining
+        // merchant started with 150000 after funding+payment and refunded only one amount
         long merchBalance = getBalance(merchant, merchAcc);
-        assertThat(merchBalance).isIn(20000L, 30000L);
+        assertThat(merchBalance).isIn(70000L, 80000L);
         assertNoReconciliationMismatches();
     }
 

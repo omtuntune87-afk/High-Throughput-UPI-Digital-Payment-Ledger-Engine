@@ -55,9 +55,24 @@ Covers: success, duplicate idempotency, failed transfer, concurrent transfers, r
 - No secrets committed. `.env` is ignored.
 - Rate limiting is per-instance in-memory (SIMULATED/local).
 
+## What is and is not implemented
+| Area | Status | Notes |
+|---|---|---|
+| Double-entry ledger, BIGINT paise, immutable/balanced journals | Implemented/Tested | DB triggers + service checks |
+| Idempotency, locking, refunds, reconciliation | Implemented/Tested | Concurrency/property tests |
+| Auth (Argon2id, JWT, refresh rotation/reuse detection) | Implemented/Tested | |
+| Simulated external timeout -> PENDING recovery | Implemented/Tested | No real PSP/bank |
+| Kafka outbox publish/consume/DLQ/idempotent consumer | Implemented/Tested (mock broker) / SIMULATED | Real broker Testcontainers test not added |
+| Fraud/notifications/audit/settlement | Implemented/Tested (SIMULATED) | Rule-based |
+| Admin dashboard/Grafana | Implemented (local) | Minimal |
+| Chaos (DB kill mid-tx) | Tested | No kill-during-load restart test |
+| k6 load suite (5-min scenarios) | Partially run | 20s local run recorded; 5-min suite PLANNED |
+| Real NPCI/UPI/bank/PSP integration | Not implemented | Simulated only |
+| Compliance / production readiness | Not claimed | Educational project |
+
 ## CI
-- `verify` workflow runs `./mvnw -B verify`.
-- `security-scan` workflow runs Trivy filesystem scan and uploads report.
+- `verify` workflow runs `./mvnw -B verify` (includes JaCoCo check).
+- `security-scan` workflow runs Trivy filesystem scan report (non-blocking; see ADR 009).
 
 ## License
 Educational use.
