@@ -2,7 +2,7 @@ spring:
   application:
     name: upi-payment-ledger-engine
   autoconfigure:
-    exclude: ${KAFKA_AUTOCONFIG_EXCLUDE:org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration}
+    exclude: ${KAFKA_AUTOCONFIG_EXCLUDE:org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration},org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   datasource:
     url: ${LEDGER_DB_URL:jdbc:postgresql://localhost:5432/ledger}
     username: ${LEDGER_APP_USER:ledger_app}

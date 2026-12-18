@@ -111,3 +111,11 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 - PLANNED (not completed): real Testcontainers Kafka broker test (publish/consume/duplicate/poison DLQ, stop Kafka mid-publish/outbox retry proof); stop/restart Postgres during ongoing payment load then reconcile; 5-minute k6 suite for all 4 scenarios; blocking HIGH/CRITICAL dependency+container image scan gate; full demo script run from fresh clone.
 - Verification (local, 2026-12-19): `./mvnw clean verify` BUILD SUCCESS. Surefire 22, Failsafe 27, 0 failures, 0 errors, 0 skipped. JaCoCo check passed.
 - Next step: implement remaining PLANNED hardening items (real Kafka broker Testcontainers test, restart-Postgres-during-payments chaos test, 5-min k6 suite, blocking scan+container gate, fresh-clone demo run), then push and confirm CI green.
+
+## Hardening addendum (2026-12-19)
+
+### Addendum item 1 - no generated Spring Security user (TESTED)
+- `spring.autoconfigure.exclude` now excludes `org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration`; no startup generated-password log for the default user.
+- Test: `DefaultSecurityUserDisabledIT.contextHasNoDefaultSpringSecurityUser` asserts no `UserDetailsService` bean and no `inMemoryUserDetailsManager` bean.
+- Evidence (local): targeted Failsafe run, 1 test, 0 failures/errors.
+- Next step: item 2 (springdoc disabled by default, enabled only in the `dev` profile).

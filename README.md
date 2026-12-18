@@ -52,6 +52,7 @@ Covers: success, duplicate idempotency, failed transfer, concurrent transfers, r
 
 ## Security / secrets
 - `JWT_SECRET` is required (>=32 bytes) and must be supplied via env/secret manager.
+- Boot's generated default security user is disabled (tested); the app has no `UserDetailsService` bean.
 - No secrets committed. `.env` is ignored.
 - Rate limiting is per-instance in-memory (SIMULATED/local).
 
