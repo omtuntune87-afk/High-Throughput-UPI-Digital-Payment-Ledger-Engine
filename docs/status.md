@@ -101,7 +101,7 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 - Limits: chaos test uses direct SQL transaction kill (simulated DB failure), not full app-process kill. Load test is local/small and serializes on same account pair.
 
 ## Phase 8 - Polish (DONE - SIMULATED where noted)
-- Status: IMPLEMENTED locally (2026-12-18). CI pending for this commit.
+- Status: IMPLEMENTED/TESTED locally (2026-12-18). Verify CI green (run 50359938522, b4ae56a). Security-scan green (run 50359938781).
 - Implemented: `Dockerfile` + `docker-compose.full.yml` (full-stack local), `.dockerignore`, demo script (`scripts/demo.sh`), backup/restore drill recorded (`docs/backup-restore-drill.md`), threat model (`docs/threat-model.md`), Mermaid diagrams (`docs/diagrams.md`), ADR 008, README with accurate CI badge and SIMULATED disclaimer, security scan workflow (`.github/workflows/security-scan.yml`, Trivy fs scan report).
 - Limits: image not built in CI; Trivy scan reports but does not fail build (educational). No real NPCI/UPI/bank integration.
-- Next step: confirm CI green, then write `docs/overnight-report.md` with required evidence and push.
+- Next step: none (all planned phases complete). See `docs/overnight-report.md`.
