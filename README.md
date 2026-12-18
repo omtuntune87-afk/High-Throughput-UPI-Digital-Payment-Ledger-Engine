@@ -1,101 +1,63 @@
-# UPI Payment & Ledger Engine (SIMULATED)
+# UPI-Style Payment & Ledger Engine (SIMULATED)
 
-Educational, **SIMULATED** UPI-style payment and double-entry ledger engine.
+[![verify](https://github.com/omtuntune87-afk/High-Throughput-UPI-Digital-Payment-Ledger-Engine/actions/workflows/verify.yml/badge.svg)](https://github.com/omtuntune87-afk/High-Throughput-UPI-Digital-Payment-Ledger-Engine/actions/workflows/verify.yml)
 
-- No real NPCI / UPI / bank integration.
-- No production-readiness or compliance claims.
-- Money-movement features are not implemented yet; Phase 2 provides foundation only.
+Educational backend project that simulates UPI-like payment flows and a double-entry ledger.
 
-## Current status
+> **Important:** This project is **SIMULATED**. It has **no real NPCI/UPI/bank integration**, no real money movement, and makes **no compliance or production-readiness claims**.
 
-Phase 2 (foundation) is in progress. See [`docs/status.md`](docs/status.md) for factual status and verification evidence.
+## What it includes
+- Java 25 / Spring Boot 4.1.x / Maven / PostgreSQL / Flyway
+- Auth (Argon2id, JWT access tokens, refresh-token rotation/reuse detection)
+- Accounts + VPAs (ownership checks, masked VPA resolution)
+- Double-entry ledger (BIGINT paise, immutable balanced journals, DB triggers, reconciliation)
+- Transfers/funding/refunds/payment requests with idempotency
+- Simulated external transfer timeout -> PENDING -> recovery
+- Outbox + conditional Kafka publisher/consumer (idempotent processed_events, DLQ)
+- Fraud rules (SIMULATED), notifications (SIMULATED), audit logs, integrity/settlement jobs
+- Admin endpoints + minimal admin dashboard (`/admin-dashboard.html`)
+- Prometheus metrics endpoint + local Grafana compose
 
-## Stack
-
-- Java 25
-- Spring Boot 4.1.3
-- Maven wrapper (`./mvnw`)
-- PostgreSQL 16 (Docker Compose)
-- Flyway
-- JUnit 5 + Testcontainers
-- GitHub Actions CI (`./mvnw verify`)
-
-## Prerequisites
-
-- JDK 25
-- Docker (for PostgreSQL/Testcontainers/local run)
-
-## Local setup
-
-1. Copy env template (optional; defaults match compose/app config):
-
+## Run locally (full stack)
 ```bash
-cp .env.example .env
+# requires Docker
+export JWT_SECRET='local-dev-secret-local-dev-secret-32bytes'
+docker compose -f docker-compose.full.yml up --build
 ```
+App: http://localhost:8080  
+Health: http://localhost:8080/actuator/health
 
-2. Start PostgreSQL:
-
-```bash
-docker compose up -d db
-docker compose ps
-```
-
-The DB init script creates separate users:
-- `ledger_migrator` (Flyway DDL owner)
-- `ledger_app` (runtime DML user)
-
-3. Run the app:
-
-```bash
-./mvnw spring-boot:run
-```
-
-The app uses:
-- app datasource: `ledger_app` (`LEDGER_APP_USER` / `LEDGER_APP_PASSWORD`)
-- Flyway datasource: `ledger_migrator` (`LEDGER_MIGRATOR_USER` / `LEDGER_MIGRATOR_PASSWORD`)
-
-## Verification
-
-Run all tests (unit + ArchUnit + Testcontainers integration):
-
+## Run tests
 ```bash
 ./mvnw verify
 ```
+Uses Testcontainers (Docker required).
 
-## Health endpoints
-
+## Demo
+With the app running:
 ```bash
-curl -i http://localhost:8080/actuator/health
-curl -i http://localhost:8080/actuator/health/liveness
-curl -i http://localhost:8080/actuator/health/readiness
+./scripts/demo.sh
 ```
-
-## Error contract (foundation)
-
-Errors return a safe JSON body (no stack traces/internal details):
-
-```json
-{
-  "timestamp": "2026-12-16T00:00:00Z",
-  "status": 404,
-  "error": "Not Found",
-  "code": "RESOURCE_NOT_FOUND",
-  "message": "Resource not found",
-  "path": "/missing",
-  "correlationId": "...",
-  "errors": []
-}
-```
-
-Pass `X-Correlation-Id` to propagate a correlation ID; the service also returns it in the response header and includes it in ECS JSON logs.
-
-## CI
-
-GitHub Actions workflow: [`.github/workflows/verify.yml`](.github/workflows/verify.yml) runs `./mvnw verify` on pushes/PRs.
+Covers: success, duplicate idempotency, failed transfer, concurrent transfers, refund. Reconciliation endpoint requires an ADMIN token.
 
 ## Docs
+- `docs/status.md` - factual status (IMPLEMENTED/TESTED/SIMULATED/PLANNED)
+- `docs/implementation-plan.md` - phase plan
+- `docs/adr/` - architecture decisions
+- `docs/threat-model.md` - threat model
+- `docs/diagrams.md` - Mermaid diagrams
+- `docs/backup-restore-drill.md` - backup/restore evidence
+- `docs/perf/report.md` - k6 load test evidence
+- `docs/questions-for-human.md` - conservative assumptions
 
-- [`docs/implementation-plan.md`](docs/implementation-plan.md)
-- [`docs/status.md`](docs/status.md)
-- [`docs/adr/`](docs/adr/)
-- [`AGENTS.md`](AGENTS.md)
+## Security / secrets
+- `JWT_SECRET` is required (>=32 bytes) and must be supplied via env/secret manager.
+- No secrets committed. `.env` is ignored.
+- Rate limiting is per-instance in-memory (SIMULATED/local).
+
+## CI
+- `verify` workflow runs `./mvnw -B verify`.
+- `security-scan` workflow runs Trivy filesystem scan and uploads report.
+
+## License
+Educational use.

@@ -1,0 +1,39 @@
+# SIMULATED local full-stack compose. No real UPI/NPCI/bank integration.
+# Secrets: set JWT_SECRET via environment/.env (not committed). Local default below is for dev only.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ledger}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-postgres}
+      LEDGER_MIGRATOR_USER: ${LEDGER_MIGRATOR_USER:-ledger_migrator}
+      LEDGER_MIGRATOR_PASSWORD: ${LEDGER_MIGRATOR_PASSWORD:-ledger_migrator}
+      LEDGER_APP_USER: ${LEDGER_APP_USER:-ledger_app}
+      LEDGER_APP_PASSWORD: ${LEDGER_APP_PASSWORD:-ledger_app}
+    volumes:
+      - ledger_postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_ADMIN_USER:-postgres} -d ${POSTGRES_DB:-ledger}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-ledger}
+      SPRING_DATASOURCE_USERNAME: ${LEDGER_APP_USER:-ledger_app}
+      SPRING_DATASOURCE_PASSWORD: ${LEDGER_APP_PASSWORD:-ledger_app}
+      SPRING_FLYWAY_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-ledger}
+      SPRING_FLYWAY_USER: ${LEDGER_MIGRATOR_USER:-ledger_migrator}
+      SPRING_FLYWAY_PASSWORD: ${LEDGER_MIGRATOR_PASSWORD:-ledger_migrator}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET (>=32 bytes) in env/.env}
+    ports:
+      - "8080:8080"
+volumes:
+  ledger_postgres_data:

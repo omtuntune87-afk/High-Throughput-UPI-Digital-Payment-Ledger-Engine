@@ -95,8 +95,13 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 - Remaining/limits: real broker smoke not run (Kafka path tested with mock KafkaTemplate + real Postgres; property-guarded). Kill Postgres/Kafka mid-payment covered in Phase 7.
 
 ## Phase 7 - Testing and performance (DONE - SIMULATED/local)
-- Status: IMPLEMENTED/TESTED locally (2026-12-18). CI pending for this commit.
+- Status: IMPLEMENTED/TESTED locally (2026-12-18). CI green for e48bf25.
 - Implemented: `FailureChaosIT` kills in-flight Postgres transaction connection mid-write and verifies no partial journal row commits. k6 transfer script (`k6/transfer.js`) and real local k6 run recorded in `docs/perf/report.md` with machine specs/config/raw output/bottlenecks. Partitioning study documented (not applied).
 - Tests (local, 2026-12-18): `./mvnw -o clean verify` BUILD SUCCESS (includes FailureChaosIT). k6 corrected run: 1770 reqs, 20s, 10 VUs, 0% failures, p95 22.92ms (local, same account pair). First k6 attempt discarded (401 due to missing token in docker command) - recorded honestly.
 - Limits: chaos test uses direct SQL transaction kill (simulated DB failure), not full app-process kill. Load test is local/small and serializes on same account pair.
-- Next step: Phase 8 - full-stack Dockerfile/compose, backup/restore drill, secrets approach, dependency/container scans in CI, threat model, ADRs, Mermaid diagrams, runnable demo script, honest README with accurate badges.
+
+## Phase 8 - Polish (DONE - SIMULATED where noted)
+- Status: IMPLEMENTED locally (2026-12-18). CI pending for this commit.
+- Implemented: `Dockerfile` + `docker-compose.full.yml` (full-stack local), `.dockerignore`, demo script (`scripts/demo.sh`), backup/restore drill recorded (`docs/backup-restore-drill.md`), threat model (`docs/threat-model.md`), Mermaid diagrams (`docs/diagrams.md`), ADR 008, README with accurate CI badge and SIMULATED disclaimer, security scan workflow (`.github/workflows/security-scan.yml`, Trivy fs scan report).
+- Limits: image not built in CI; Trivy scan reports but does not fail build (educational). No real NPCI/UPI/bank integration.
+- Next step: confirm CI green, then write `docs/overnight-report.md` with required evidence and push.
