@@ -24,6 +24,9 @@ import com.upiengine.ledger.payment.repo.IdempotencyRepository;
 import com.upiengine.ledger.payment.repo.PaymentRepository;
 import com.upiengine.ledger.fraud.service.FraudService;
 import com.upiengine.ledger.outbox.service.OutboxService;
+import com.upiengine.ledger.audit.service.AuditService;
+import com.upiengine.ledger.notification.service.NotificationService;
+import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,10 +44,12 @@ public class PaymentService {
     private final Clock clock;
     private final FraudService fraud;
     private final OutboxService outbox;
+    private final AuditService audit;
+    private final NotificationService notifications;
 
     public PaymentService(PaymentRepository payments, IdempotencyRepository idempotency, AccountRepository accounts,
             VpaRepository vpas, LedgerService ledger, JsonMapper json, Clock clock, FraudService fraud,
-            OutboxService outbox) {
+            OutboxService outbox, AuditService audit, NotificationService notifications) {
         this.payments = payments;
         this.idempotency = idempotency;
         this.accounts = accounts;
@@ -54,6 +59,8 @@ public class PaymentService {
         this.clock = clock;
         this.fraud = fraud;
         this.outbox = outbox;
+        this.audit = audit;
+        this.notifications = notifications;
     }
 
     @Transactional
@@ -82,6 +89,8 @@ public class PaymentService {
         payments.insertStatusHistory(UUID.randomUUID(), txnId, TransactionStatus.PROCESSING, TransactionStatus.SUCCESS, "posted", now);
         PaymentRepository.Txn result = payments.findTransactionById(txnId).orElseThrow();
         outbox.enqueue("TRANSACTION", txnId, "TRANSACTION_FUNDED", "{\"transactionId\":\"" + txnId + "\",\"status\":\""+result.status().name()+"\"}");
+        audit.record(userId, "FUND", "TRANSACTION", txnId, MDC.get("correlation_id"), "{\"amountPaise\":"+amountPaise+"}");
+        notifications.enqueue(userId, txnId, "IN_APP", "Funding successful: " + amountPaise + " paise");
         storeIdempotency(idem.id(), 200, result);
         return result;
     }
@@ -135,13 +144,17 @@ public class PaymentService {
             payments.updateTransactionStatus(txnId, TransactionStatus.FAILED, e.code().name(), e.getMessage(), now);
             payments.insertStatusHistory(UUID.randomUUID(), txnId, TransactionStatus.PROCESSING, TransactionStatus.FAILED, e.code().name(), now);
             PaymentRepository.Txn failed = payments.findTransactionById(txnId).orElseThrow();
-        outbox.enqueue("TRANSACTION", txnId, "TRANSACTION_FAILED", "{\"transactionId\":\"" + txnId + "\",\"status\":\"FAILED\"}");
+            outbox.enqueue("TRANSACTION", txnId, "TRANSACTION_FAILED", "{\"transactionId\":\"" + txnId + "\",\"status\":\"FAILED\"}");
+            audit.record(userId, "TRANSFER_FAILED", "TRANSACTION", txnId, MDC.get("correlation_id"), "{\"reason\":\""+e.code().name()+"\"}");
+            notifications.enqueue(userId, txnId, "IN_APP", "Transfer failed: " + e.code().name());
             storeIdempotency(idem.id(), 200, failed);
             return failed;
         }
 
         PaymentRepository.Txn result = payments.findTransactionById(txnId).orElseThrow();
         outbox.enqueue("TRANSACTION", txnId, "TRANSACTION_COMPLETED", "{\"transactionId\":\"" + txnId + "\",\"status\":\""+result.status().name()+"\"}");
+        audit.record(userId, "TRANSFER_SUCCESS", "TRANSACTION", txnId, MDC.get("correlation_id"), "{\"amountPaise\":"+amountPaise+"}");
+        notifications.enqueue(userId, txnId, "IN_APP", "Transfer successful: " + amountPaise + " paise");
         storeIdempotency(idem.id(), 200, result);
         return result;
     }
@@ -199,6 +212,8 @@ public class PaymentService {
 
         PaymentRepository.Txn result = payments.findTransactionById(txnId).orElseThrow();
         outbox.enqueue("TRANSACTION", txnId, "REFUND_COMPLETED", "{\"transactionId\":\"" + txnId + "\",\"status\":\"" + result.status().name() + "\"}");
+        audit.record(userId, "REFUND_SUCCESS", "TRANSACTION", txnId, MDC.get("correlation_id"), "{\"amountPaise\":"+amountPaise+"}");
+        notifications.enqueue(userId, txnId, "IN_APP", "Refund successful: " + amountPaise + " paise");
         storeIdempotency(idem.id(), 200, result);
         return result;
     }

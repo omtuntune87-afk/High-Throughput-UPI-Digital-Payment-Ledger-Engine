@@ -1,17 +1,21 @@
 package com.upiengine.ledger.admin.web;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import com.upiengine.ledger.common.error.ApiException;
 import com.upiengine.ledger.common.error.ErrorCode;
+import com.upiengine.ledger.ledger.service.IntegrityService;
 import com.upiengine.ledger.payment.repo.PaymentRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -21,10 +25,12 @@ public class AdminController {
 
     private final PaymentRepository payments;
     private final JdbcClient jdbc;
+    private final IntegrityService integrity;
 
-    public AdminController(PaymentRepository payments, JdbcClient jdbc) {
+    public AdminController(PaymentRepository payments, JdbcClient jdbc, IntegrityService integrity) {
         this.payments = payments;
         this.jdbc = jdbc;
+        this.integrity = integrity;
     }
 
     @GetMapping("/transactions/{id}")
@@ -54,5 +60,17 @@ public class AdminController {
                         "reviewStatus", rs.getString("review_status")
                 ))
                 .list();
+    }
+
+    @GetMapping("/integrity/mismatches")
+    public Map<String, Object> mismatches() {
+        var mismatches = integrity.findMismatches();
+        return Map.of("ok", mismatches.isEmpty(), "count", mismatches.size(), "items", mismatches);
+    }
+
+    @PostMapping("/settlement/run")
+    public Map<String, Object> runSettlement(@RequestParam(required = false) String date) {
+        LocalDate businessDate = (date == null || date.isBlank()) ? LocalDate.now() : LocalDate.parse(date);
+        return integrity.runDailySettlement(businessDate);
     }
 }
