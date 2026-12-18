@@ -1,0 +1,12 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "panels": [
+    {"type": "stat", "title": "HTTP Requests (total)", "targets": [{"expr": "sum(http_server_requests_seconds_count)", "refId": "A"}], "gridPos": {"h": 6, "w": 8, "x": 0, "y": 0}},
+    {"type": "timeseries", "title": "HTTP Request Rate", "targets": [{"expr": "sum(rate(http_server_requests_seconds_count[1m])) by (uri,method,status)", "refId": "A"}], "gridPos": {"h": 8, "w": 16, "x": 8, "y": 0}},
+    {"type": "timeseries", "title": "JVM Heap Used", "targets": [{"expr": "jvm_memory_used_bytes{area=\"heap\"}", "refId": "A"}], "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}}
+  ],
+  "schemaVersion": 39,
+  "title": "UPI Ledger Overview (Simulated)",
+  "version": 1
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>UPI Ledger Admin (Simulated)</title>
+  <style>
+    body{font-family:system-ui,Arial,sans-serif;margin:24px;max-width:1000px}
+    input,button{padding:8px;margin:4px 0} pre{background:#f6f6f6;padding:12px;overflow:auto}
+    .row{display:flex;gap:16px;flex-wrap:wrap}.card{border:1px solid #ddd;padding:12px;border-radius:8px;flex:1;min-width:280px}
+    small{color:#555}
+  </style>
+</head>
+<body>
+  <h1>UPI Ledger Admin Dashboard (Simulated)</h1>
+  <p><small>Educational project. No real UPI/NPCI/bank integration. Use an ADMIN JWT.</small></p>
+  <label>Admin Bearer Token<br/><input id="token" size="80" placeholder="paste access token"/></label>
+  <div class="row">
+    <div class="card">
+      <h3>Integrity</h3>
+      <button onclick="loadIntegrity()">Check mismatches</button>
+      <button onclick="runSettlement()">Run settlement (today)</button>
+      <pre id="integrity">-</pre>
+    </div>
+    <div class="card">
+      <h3>Fraud Alerts</h3>
+      <button onclick="loadFraud()">Load alerts</button>
+      <pre id="fraud">-</pre>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Transaction Lookup</h3>
+    <input id="txnId" size="50" placeholder="transaction UUID"/>
+    <button onclick="loadTxn()">Lookup</button>
+    <pre id="txn">-</pre>
+  </div>
+<script>
+async function api(path, opts={}) {
+  const token = document.getElementById('token').value.trim();
+  const res = await fetch(path, { ...opts, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', ...(opts.headers||{}) }});
+  const text = await res.text();
+  return { status: res.status, body: text ? JSON.parse(text) : null };
+}
+async function loadIntegrity(){ document.getElementById('integrity').textContent = JSON.stringify(await api('/api/v1/admin/integrity/mismatches'), null, 2); }
+async function runSettlement(){ document.getElementById('integrity').textContent = JSON.stringify(await api('/api/v1/admin/settlement/run', {method:'POST'}), null, 2); }
+async function loadFraud(){ document.getElementById('fraud').textContent = JSON.stringify(await api('/api/v1/admin/fraud-alerts'), null, 2); }
+async function loadTxn(){ const id=document.getElementById('txnId').value.trim(); document.getElementById('txn').textContent = JSON.stringify(await api('/api/v1/admin/transactions/'+id), null, 2); }
+</script>
+</body>
+</html>
