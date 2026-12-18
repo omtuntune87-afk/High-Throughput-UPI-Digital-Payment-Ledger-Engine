@@ -53,6 +53,7 @@ Covers: success, duplicate idempotency, failed transfer, concurrent transfers, r
 ## Security / secrets
 - `JWT_SECRET` is required (>=32 bytes) and must be supplied via env/secret manager.
 - Boot's generated default security user is disabled (tested); the app has no `UserDetailsService` bean.
+- Springdoc API docs and Swagger UI are disabled by default; enable only with the `dev` profile (tested).
 - No secrets committed. `.env` is ignored.
 - Rate limiting is per-instance in-memory (SIMULATED/local).
 

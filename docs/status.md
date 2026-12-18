@@ -118,5 +118,11 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 - `spring.autoconfigure.exclude` now excludes `org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration`; no startup generated-password log for the default user.
 - Test: `DefaultSecurityUserDisabledIT.contextHasNoDefaultSpringSecurityUser` asserts no `UserDetailsService` bean and no `inMemoryUserDetailsManager` bean.
 - Evidence (local): targeted Failsafe run, 1 test, 0 failures/errors.
-- CI note: first verify run (50366769212) was red from `AdminRoleAccessIT.clean()` FK delete ordering (pre-existing test-isolation bug). Fixed cleanup order without weakening assertions; local `./mvnw -o clean verify` then passed.
+- CI note: first verify run (50366769212) was red from `AdminRoleAccessIT.clean()` FK delete ordering (pre-existing test-isolation bug). Fixed cleanup order without weakening assertions; after a second ordering fix, verify run 50367508971 was green.
 - Next step: item 2 (springdoc disabled by default, enabled only in the `dev` profile).
+
+### Addendum item 2 - springdoc disabled by default (TESTED)
+- `application.yml` sets `springdoc.api-docs.enabled=false` and `springdoc.swagger-ui.enabled=false`; `application-dev.yml` enables both only for the `dev` profile.
+- Tests: `SpringDocDisabledIT` asserts 404 for `/v3/api-docs`, `/swagger-ui/index.html`, `/swagger-ui.html`; `SpringDocDevEnabledIT` (profiles `test,dev`) asserts 200 for docs and Swagger UI. `Phase3AuthAccountIT` now uses the dev profile for its existing OpenAPI assertion.
+- Evidence (local): targeted Failsafe run of these 3 classes, 11 tests, 0 failures/errors.
+- Next step: item 3 (jqwik 500 tries + concurrent transfers/refunds/failed payments + injected-bug proof).

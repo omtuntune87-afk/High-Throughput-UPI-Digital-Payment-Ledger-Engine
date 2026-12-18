@@ -1,0 +1,7 @@
+# Local development only. Springdoc is disabled in application.yml so the
+# default/test profile never exposes API docs or Swagger UI.
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
