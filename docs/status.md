@@ -124,5 +124,11 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 ### Addendum item 2 - springdoc disabled by default (TESTED)
 - `application.yml` sets `springdoc.api-docs.enabled=false` and `springdoc.swagger-ui.enabled=false`; `application-dev.yml` enables both only for the `dev` profile.
 - Tests: `SpringDocDisabledIT` asserts 404 for `/v3/api-docs`, `/swagger-ui/index.html`, `/swagger-ui.html`; `SpringDocDevEnabledIT` (profiles `test,dev`) asserts 200 for docs and Swagger UI. `Phase3AuthAccountIT` now uses the dev profile for its existing OpenAPI assertion.
-- Evidence (local): targeted Failsafe run of these 3 classes, 11 tests, 0 failures/errors.
+- Evidence (local): targeted Failsafe run of these 3 classes, 11 tests, 0 failures/errors. CI verify run 50367994181 green.
 - Next step: item 3 (jqwik 500 tries + concurrent transfers/refunds/failed payments + injected-bug proof).
+
+### Addendum item 3 - jqwik 500 tries with concurrent/refund/failed-payment generation (TESTED)
+- `LedgerPropertyTest` now uses `@Property(tries = 500)` and generates a mix of transfers (including a concurrent pair), refunds bounded by the original transfer, and failed payments; all writes use the restricted `ledger_app` role.
+- Invariants checked after each try: journals balanced, no negative customer balance, balance projection equals sum of entries, failed payments post no journal, refunds never exceed original transfer.
+- Evidence (local): `./mvnw -o -Dtest=LedgerPropertyTest -DfailIfNoSpecifiedTests=false test` -> 500 tries / 500 checks, 0 failures/errors (last passing run 549.5s). An injected bug that skipped the balance projection update failed property with `[projection must equal the sum of entries]` (tries=20 proof run, 1 failure); the bug was removed and the 500-try run passed again.
+- Next step: item 4 (one property disables all schedulers in tests, covering tests opt in).
