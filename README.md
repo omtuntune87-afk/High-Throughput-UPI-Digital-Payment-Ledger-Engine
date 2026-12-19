@@ -55,6 +55,7 @@ Covers: success, duplicate idempotency, failed transfer, concurrent transfers, r
 - Boot's generated default security user is disabled (tested); the app has no `UserDetailsService` bean.
 - Springdoc API docs and Swagger UI are disabled by default; enable only with the `dev` profile (tested).
 - All integration tests use the restricted `ledger_app` role. Posted journal rows are append-only: UPDATE/DELETE is denied, and unbalanced journals fail at commit (tested).
+- Chaos test covers Postgres stop/restart during an in-flight payment (Docker stop/start, same data volume, stable JDBC URL): reconciliation stays balanced and the same Idempotency-Key retries without double spend (tested, SIMULATED).
 - No secrets committed. `.env` is ignored.
 - Rate limiting is per-instance in-memory (SIMULATED/local).
 
@@ -65,10 +66,10 @@ Covers: success, duplicate idempotency, failed transfer, concurrent transfers, r
 | Idempotency, locking, refunds, reconciliation | Implemented/Tested | Concurrency/property tests |
 | Auth (Argon2id, JWT, refresh rotation/reuse detection) | Implemented/Tested | |
 | Simulated external timeout -> PENDING recovery | Implemented/Tested | No real PSP/bank |
-| Kafka outbox publish/consume/DLQ/idempotent consumer | Implemented/Tested (mock broker) / SIMULATED | Real broker Testcontainers test not added |
+| Kafka outbox publish/consume/DLQ/idempotent consumer | Implemented/Tested (real Testcontainers Kafka + fast mock tests) / SIMULATED | Real broker test covers publish/consume, duplicate/idempotency, DLQ, broker restart + outbox retry; no real external Kafka ops |
 | Fraud/notifications/audit/settlement | Implemented/Tested (SIMULATED) | Rule-based |
 | Admin dashboard/Grafana | Implemented (local) | Minimal |
-| Chaos (DB kill mid-tx) | Tested | No kill-during-load restart test |
+| Chaos (DB restart during in-flight payment) | Tested (SIMULATED) | Docker stop/start preserves data; no kill-during-load restart test |
 | k6 load suite (5-min scenarios) | Partially run | 20s local run recorded; 5-min suite PLANNED |
 | Real NPCI/UPI/bank/PSP integration | Not implemented | Simulated only |
 | Compliance / production readiness | Not claimed | Educational project |

@@ -3,15 +3,13 @@
 This file tracks implementation status factually.  
 Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 
-**Last updated:** 2026-12-16 (Phase 2 foundation complete; starting Phase 3)
+**Last updated:** 2026-12-19 (hardening addendum in progress; items 1-7 TESTED locally, CI green through item 5; item 8 next)
 
 ## Summary
 
-- Repository assessed: empty clone, empty old project folder.
-- Phase 1 documentation created.
-- Phase 2 foundation code/tests/docs implemented locally.
-- `./mvnw verify` passed locally (unit + ArchUnit + Testcontainers IT). Local app smoke passed against Docker Compose Postgres.
-- No payment/ledger/auth business features implemented.
+- Phases 1-8 implemented/tested (simulated) per earlier entries below.
+- Hardening addendum items 1-7 implemented with real local evidence; item 5 CI verify is green (`a8476af`, run 50473337212). Items 6-7 local full `./mvnw clean verify` passed (26 unit + 36 integration tests, 0 failures/errors); commit/push + CI confirmation pending for the item 6/7 code changes.
+- No real NPCI/UPI/bank integration; no production/compliance claims.
 
 ## Phase status
 
@@ -145,3 +143,17 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 - Tests: `RestrictedLedgerRoleIT` asserts `current_user = ledger_app`, UPDATE/DELETE on posted journal rows fail, and an unbalanced journal fails at commit.
 - Evidence (local): targeted Failsafe run of `RestrictedLedgerRoleIT` + `PostgresFlywayStartupIT`, 6 tests, 0 failures/errors.
 - Next step: item 6 (`FailureChaosIT` shared setup, Postgres stop/restart during in-flight payment, reconcile, same Idempotency-Key retry).
+
+### Addendum item 6 - Postgres restart during in-flight payment (TESTED)
+- `FailureChaosIT` uses a dedicated Testcontainers Postgres container with a fixed published port (required so Docker stop/start preserves the JDBC URL). It holds the payer balance row with `FOR UPDATE`, starts the transfer on another thread, waits until `pg_stat_activity` shows it blocked on a lock, then stops and restarts the same Postgres container (Docker stop/start, preserving its data) without rebuilding the Spring context.
+- After restart: the test waits for direct DB readiness and for the application's Hikari/JdbcTemplate connection to recover, then asserts reconciliation has no mismatches. Retrying the same `Idempotency-Key` yields one SUCCESS, one transaction, and one TRANSFER journal; replaying the same key returns the same transaction id without moving money again.
+- Evidence (local): `./mvnw -o -Dit.test=FailureChaosIT test-compile failsafe:integration-test failsafe:verify` => 1 test, 0 failures, 0 errors. Included in full `./mvnw clean verify` => BUILD SUCCESS (26 unit + 36 integration tests, 0 failures, 0 errors).
+- Next step: item 7 (real Testcontainers Kafka broker IT + labelled fast mock unit tests).
+
+### Addendum item 7 - Real Kafka broker IT + fast mock tests (TESTED)
+- `KafkaOutboxPublisher` now publishes outside a database transaction and waits for broker acknowledgement (`send(...).get(timeout)`) before marking an outbox row published; broker failures leave the row unpublished for the next poll (at-least-once). `LedgerEventConsumer` no longer wraps consumption in a Spring transaction because the DLQ send is network I/O; the `processed_events` insert uses `ON CONFLICT DO NOTHING` for idempotent duplicate handling.
+- Real broker IT (`KafkaOutboxIT`, Testcontainers `apache/kafka-native:3.8.0`) covers: outbox publish -> consumer processed event row; duplicate Kafka delivery does not create a second `processed_events` row; malformed message lands in `ledger.events.dlq`; broker stop makes publish fail and leaves the event unpublished, broker restart + publisher retry publishes it and the consumer processes it.
+- Fast mock unit tests retained/added (JUnit `@Tag("fast")`): `KafkaOutboxPublisherMockTest` (mark-published only after ack; broker failure leaves unpublished) and `LedgerEventConsumerMockTest` (duplicate skip; malformed message DLQ).
+- Boot 4 wiring fix (required for real broker test): added `spring-boot-starter-kafka` and corrected the Kafka auto-config exclusion to `org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration`.
+- Evidence (local): `./mvnw -o -Dtest='KafkaOutboxPublisherMockTest,LedgerEventConsumerMockTest' -DfailIfNoSpecifiedTests=false test` => 4 tests, 0 failures. `./mvnw -o -Dit.test=KafkaOutboxIT test-compile failsafe:integration-test failsafe:verify` => 3 tests, 0 failures. Full `./mvnw clean verify` => BUILD SUCCESS (26 unit + 36 integration tests, 0 failures, 0 errors).
+- Next step: item 8 (configure Mockito as a Java agent in Maven Surefire/Failsafe to remove dynamic-attach warning).

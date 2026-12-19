@@ -2,7 +2,7 @@ spring:
   application:
     name: upi-payment-ledger-engine
   autoconfigure:
-    exclude: ${KAFKA_AUTOCONFIG_EXCLUDE:org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration},org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+    exclude: ${KAFKA_AUTOCONFIG_EXCLUDE:org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration},org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   datasource:
     url: ${LEDGER_DB_URL:jdbc:postgresql://localhost:5432/ledger}
     username: ${LEDGER_APP_USER:ledger_app}
@@ -31,16 +31,17 @@ spring:
       add-mappings: false
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
-springdoc:
-  api-docs:
-    enabled: false
-  swagger-ui:
-    enabled: false
     consumer:
       group-id: ${KAFKA_CONSUMER_GROUP:ledger-engine}
       auto-offset-reset: earliest
     producer:
       acks: all
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 
 server:
   port: ${SERVER_PORT:8080}

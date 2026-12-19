@@ -13,7 +13,6 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -40,7 +39,6 @@ public class LedgerEventConsumer {
     }
 
     @KafkaListener(topics = "${ledger.kafka.topic:ledger.events}", groupId = "${ledger.kafka.consumer-group:ledger-engine}")
-    @Transactional
     public void consume(String message) {
         try {
             JsonNode node = json.readTree(message);
