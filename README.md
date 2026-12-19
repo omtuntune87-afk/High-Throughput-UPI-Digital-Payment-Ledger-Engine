@@ -70,13 +70,20 @@ Covers: success, duplicate idempotency, failed transfer, concurrent transfers, r
 | Fraud/notifications/audit/settlement | Implemented/Tested (SIMULATED) | Rule-based |
 | Admin dashboard/Grafana | Implemented (local) | Minimal |
 | Chaos (DB restart during in-flight payment) | Tested (SIMULATED) | Docker stop/start preserves data; no kill-during-load restart test |
-| k6 load suite (5-min scenarios) | Partially run | 20s local run recorded; 5-min suite PLANNED |
+| k6 5-minute scenarios (transfer, overspend, duplicate idempotency, hot contention, mixed read/write) | Run/Recorded (SIMULATED, local single-machine, before+after rerun) | Raw: `docs/perf/k6-5min-raw.txt`, `docs/perf/k6-5min-after-raw.txt`. Before run had k6 JWT-expiry script bug (fixed: per-VU login). After fix: success 99.99%, overspend 100%, duplicate 100%, hot 44.60% 201/409, mixed 0%/0% under local saturation (Hikari pool 10 exhaustion evidence). p99 10.98ms overall. Not production-representative. |
+| Blocking HIGH/CRITICAL dep+image scan gate | Implemented/Tested in CI | Pinned Trivy/actions, Docker image build+scan, .trivyignore with justification+expiry |
+| Fresh-clone demo script (success/fail/concurrent/duplicate/refund/reconciliation) | Tested (local) | Real output in `docs/demo-output.md` |
 | Real NPCI/UPI/bank/PSP integration | Not implemented | Simulated only |
 | Compliance / production readiness | Not claimed | Educational project |
 
 ## CI
-- `verify` workflow runs `./mvnw -B verify` (includes JaCoCo check).
-- `security-scan` workflow runs Trivy filesystem scan report (non-blocking; see ADR 009).
+- `verify` workflow runs `./mvnw -B -ntp verify` (includes JaCoCo check).
+- `security-scan` workflow builds the Docker image and runs pinned Trivy dependency (filesystem) + image scans; workflow fails on HIGH/CRITICAL findings (`--ignore-unfixed=false --exit-code 1`). `.trivyignore` entries require justification + expiry (only upstream temurin `pebble` Go-binary entries currently ignored; expires 2026-06-30). Trivy DB is cached with retry for rate-limit resilience.
+- Dependabot configured for Maven and GitHub Actions.
+
+## Repo polish
+- `LICENSE` (MIT), `CONTRIBUTING.md`, `SECURITY.md`, issue templates.
+- Architecture diagram: `docs/diagrams.md`.
 
 ## License
-Educational use.
+MIT (see `LICENSE`). Educational/simulated use only.

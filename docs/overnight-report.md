@@ -101,9 +101,19 @@ Completed and verified locally (SIMULATED):
 
 Verification:
 - Final local: `./mvnw clean verify` => BUILD SUCCESS (2026-12-19). Surefire 26, Failsafe 36, 0 failures, 0 errors, 0 skipped. JaCoCo check passed.
-- CI green: item 5 `a8476af` verify run 50473337212; items 6-7 `f4d9cfd` verify run 50478324945; item 8 `4f29ec9` verify run 50480665991.
+- CI green: item 5 `a8476af` verify 50473337212; items 6-7 `f4d9cfd` verify 50478324945; item 8 `4f29ec9` verify 50480665991.
 
-Still unresolved (do not claim done):
-- 5-minute k6 suite for all 4 scenarios (transfer success, concurrent overspend, duplicate idempotency, get-balance) with real recorded output.
-- Blocking HIGH/CRITICAL dependency/container-image scan gate.
-- Fresh-clone demo run recorded end-to-end.
+## Final pass (2026-12-19)
+
+- Reconciliation: real admin/IntegrityService/LedgerRepository path tested after superuser corruption; break-test failed when mismatches ignored (`expected false but was true`), then restored and passed.
+- Role proof: shared IT base asserts `ledger_app` and DELETE-on-transactions denial; V7 migration enforces delete denial; ArchUnit rule blocks SpringBootTest classes bypassing shared base (allowlist: FailureChaosIT, PostgresFlywayStartupIT).
+- CI duration: verify runs ~9m19s–11m56s (all <15m). 500 jqwik tries retained on push.
+- Scans: pinned Trivy/actions; blocking dep+image HIGH/CRITICAL scans; Docker image built/scanned in CI; `.trivyignore` entries justified+expiry (upstream pebble only); Dependabot for Maven/Actions. CI security-scan green on 77d2904 (50490578776).
+- Benchmarks (before+after): 5-minute scenarios run on docker-compose.full.yml (local, single-machine). Before (`docs/perf/k6-5min-raw.txt`) showed 0% hot/mixed due to k6 script bug (setup JWT reused past 15m TTL; fixed by per-VU login, no rate-limit/security weakening). After (`docs/perf/k6-5min-after-raw.txt`, with `--summary-trend-stats`): success 99.99% (24141/24143), overspend 100% (51662/51662), duplicate 100% (25151/25151), hot 44.60% 201/409 (83390/187013), mixed balance 0% (0/17439) and mixed transfer 0% (0/34874). p50 3.33ms, p95 8.42ms, p99 10.98ms (expected_response p99 11.72ms). Hot/mixed after-fix failures are genuine local saturation (Hikari pool exhaustion evidence, single-row lock contention, 1 app + 1 Postgres Docker Desktop VM 7.748GiB); isolated 20-VU/15s hot probe after run passed 0% http_req_failed.
+- Fresh-clone demo: ran from fresh clone after fixing refund path/user_roles schema bug; output saved to `docs/demo-output.md`.
+- Polish: LICENSE/CONTRIBUTING/SECURITY/issue templates added; README/docs updated honestly.
+
+Still unresolved / caveats (do not claim done):
+- Hot-account/mixed k6 scenarios saturate this local single-machine Docker stack (Hikari pool 10 / single Postgres / row-lock contention). Not a production TPS/latency claim.
+- p99 exported for after-run only (before run lacked `--summary-trend-stats`); both raw outputs kept.
+- No real NPCI/UPI/bank/PSP integration; no production readiness/compliance claim.

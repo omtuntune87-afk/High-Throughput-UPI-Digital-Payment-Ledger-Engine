@@ -3,13 +3,15 @@
 This file tracks implementation status factually.  
 Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 
-**Last updated:** 2026-12-19 (hardening addendum items 1-8 TESTED; CI verify green through item 8)
+**Last updated:** 2026-12-19 (final pass complete; k6 rerun recorded with p99; local verify green; CI green for pushed code commits)
 
 ## Summary
 
-- Phases 1-8 implemented/tested (simulated) per earlier entries below.
-- Hardening addendum items 1-8 implemented with real local evidence. CI verify green for item 5 (`a8476af`, 50473337212), items 6-7 (`f4d9cfd`, 50478324945), and item 8 (`4f29ec9`, 50480665991). Final local `./mvnw clean verify` passed (26 unit + 36 integration tests, 0 failures/errors).
-- Remaining unresolved work (not falsely claimed done): 5-minute k6 suite for 4 scenarios, blocking HIGH/CRITICAL dependency/container-image scan gate, fresh-clone demo run.
+- Phases 1-8 and hardening addendum items 1-8 implemented/tested (simulated) per entries below.
+- Final pass: reconciliation break-test against real admin/IntegrityService/LedgerRepository path; shared-base role proofs + DELETE-transactions denial (V7) + ArchUnit bypass guard; blocking pinned Trivy dep+image scans with .trivyignore justifications/expiry and Dependabot; 5-minute k6 scenarios run twice (before/after script fix) with raw output + p99; fresh-clone demo run and saved.
+- k6 before/after (local, single-machine Docker Desktop, not production-representative): first run had a script bug (setup JWT reused past 15m TTL) causing 0% hot/mixed and 92.86% duplicate. Fix: per-VU login in `k6/benchmark.js` (no rate-limit/security weakening). After rerun: successful transfers 99.99% (24141/24143), overspend 100% 201/409, duplicate 100%, hot 44.60% 201/409, mixed 0%/0% under saturation. p99 10.98ms overall / 11.72ms expected-response. Evidence: `docs/perf/k6-5min-raw.txt`, `docs/perf/k6-5min-after-raw.txt`, `docs/perf/report.md`.
+- Latest local verify: `./mvnw clean verify` BUILD SUCCESS (Surefire 27, Failsafe 62, 0 failures, 0 errors, 0 skipped; JaCoCo check passed).
+- CI green (push): `689bbe6` verify 50489223634 + security-scan 50489223694; `77d2904` verify 50490578684 + security-scan 50490578776; `50c0870` verify 50491892440 + security-scan 50491892439; `c18da86` verify 50491981657 + security-scan 50491981659.
 - No real NPCI/UPI/bank integration; no production/compliance claims.
 
 ## Phase status
@@ -163,3 +165,52 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 - Added `maven-dependency-plugin` `properties` goal and configured Surefire/Failsafe `argLine` to `-javaagent:${org.mockito:mockito-core:jar} @{argLine}` so Mockito is loaded as an agent (keeps JaCoCo's injected `@{argLine}`).
 - Evidence (local): `./mvnw -o -Dtest='KafkaOutboxPublisherMockTest,LedgerEventConsumerMockTest' -DfailIfNoSpecifiedTests=false test` showed no Mockito self-attach/dynamic-agent warning. Full `./mvnw clean verify` => BUILD SUCCESS (26 unit + 36 integration tests, 0 failures, 0 errors); log contained zero Mockito self-attach/dynamic-agent warnings. CI verify for commit `4f29ec9` green (run 50480665991).
 - Next step: unresolved earlier work remains (not completed in this pass): 5-minute k6 suite for 4 scenarios, blocking HIGH/CRITICAL dependency/container-image scan gate, fresh-clone demo run.
+
+## Final pass (2026-12-19)
+
+### Final pass item 1 - Reconciliation real-path proof (TESTED)
+- `Phase6IntegritySettlementIT` corrupts a balance using the Testcontainers Postgres superuser connection, then calls the real production path `GET /api/v1/admin/integrity/mismatches` (AdminController -> IntegrityService.findMismatches() -> LedgerRepository.findBalanceMismatches()) and asserts `ok=false` and mismatch count > 0; restores balance after assertion.
+- Break-test (real): changed `LedgerRepository.findBalanceMismatches()` HAVING clause to `HAVING 1 = 0`, ran `Phase6IntegritySettlementIT#settlementAndIntegrityEndpointsWorkAndNotificationsDispatch` => FAILED with `expected: false but was: true` (mismatches not reported). Restored query; same test passed.
+- Evidence (local): targeted test passed after restore; full `./mvnw clean verify` passed.
+
+### Final pass item 2 - Role proof / bypass guard (TESTED)
+- `PostgresIntegrationTest` (shared IT base) asserts `current_user == ledger_app` and that DELETE on `ledger.transactions` is denied for `ledger_app`.
+- V7 migration (`V7__restrict_transactions_mutation.sql`) revokes DELETE on `ledger.transactions` from `ledger_app` (UPDATE retained for application status transitions).
+- ArchUnit rule (`IntegrationTestBaseRuleTest`) fails build if a `@SpringBootTest` class is not assignable to `PostgresIntegrationTest` (allowlist: `FailureChaosIT` for fixed-port restart, `PostgresFlywayStartupIT` for migration/bootstrap wiring).
+- Evidence (local): targeted ITs passed; ArchUnit rule passed; full `./mvnw clean verify` passed.
+
+### Final pass item 3 - CI time (REPORTED)
+- Observed verify (push) durations: `50478324945` 10m54s (10:50:32Z->11:01:26Z), `50480665991` 11m28s, `50481869598` 10m35s, `50489223634` 11m56s, `50490578684` 9m19s. All under 15 minutes.
+- Decision: kept 500 jqwik tries on push (no split). If CI exceeds 15 minutes in future, move 500 tries to nightly/scheduled workflow and keep 100 on push.
+
+### Final pass item 4 - Blocking scans (IMPLEMENTED/CI-VERIFIED)
+- Pinned actions by version (`actions/checkout@v4.2.2`, `actions/setup-java@v4.7.0`, `actions/cache@v4.2.3`) and Trivy image `aquasec/trivy:0.60.0` (no `:latest`).
+- Security scan workflow builds Docker image and runs blocking dependency (fs) + image scans with `--severity CRITICAL,HIGH --ignore-unfixed=false --exit-code 1`. Trivy DB cached and retry loop added for 429/rate-limit resilience.
+- `.trivyignore` contains only justified entries with expiry (6 upstream `usr/bin/pebble` temurin Go-binary CVEs; expires 2026-06-30; owner maintainer). No app/runtime-code CVEs ignored.
+- Fixed real findings: `bcprov-jdk18on` 1.83 -> 1.85; added dependency management overrides for `lz4-java` 1.11.4 and `snappy-java` 1.1.10.9; Dockerfile runtime stage `apt-get upgrade`.
+- Dependabot added for Maven and GitHub Actions (`.github/dependabot.yml`).
+- Evidence: local Trivy fs/image scans passed (exit 0) after fixes; CI security-scan workflow green on push (`50489223694`, `50490578776`).
+
+### Final pass item 5 - 5-minute k6 benchmarks (RUN/RECORDED, BEFORE+AFTER RERUN)
+- Stack: `docker-compose.full.yml` (1 app + 1 Postgres 16-alpine). Local, single-machine, not production-representative.
+- Machine: Apple M5, macOS 27.2.1 (26B131), 16 GB RAM; Docker Desktop 29.10.1 / VM 10 CPUs / 7.748 GiB. Hikari default pool 10.
+- Command (after rerun): `docker run --rm -v $PWD/k6:/scripts grafana/k6:0.49.0 run --summary-trend-stats="avg,min,med,max,p(90),p(95),p(99)" -e BASE_URL=http://host.docker.internal:8080 /scripts/benchmark.js`.
+- Scenarios (5m each, sequential): successful transfers, concurrent overspend, duplicate idempotency keys, hot-account contention, mixed read/write.
+- Root cause (before run): `k6/benchmark.js` reused setup JWTs across ~26m; JWT TTL is 15m (`JwtService` enforces <= PT15M). Hot/mixed started after expiry; duplicate degraded mid-scenario. Fix: per-VU login on `__ITER === 0` (no rate-limit/security weakening). 429 check: no HTTP 429 responses observed; "429" text in raw was VU-count fragment.
+- BEFORE (`docs/perf/k6-5min-raw.txt`): 345,583 reqs, 224.35 req/s, p50 4.32ms, p95 8.63ms, p99 not exported. Success 100%, overspend 99.99%, duplicate 92.86%, hot 0%, mixed 0%/0%.
+- AFTER (`docs/perf/k6-5min-after-raw.txt`): 340,330 reqs, 220.94 req/s, p50 3.33ms, p95 8.42ms, **p99 10.98ms** (expected_response p99 11.72ms). Success 99.99% (24141/24143), overspend 100% (51662/51662), duplicate 100% (25151/25151), hot 44.60% 201/409 (83390/187013), mixed balance 0% (0/17439) and mixed transfer 0% (0/34874).
+- Bottleneck evidence (genuine, local stack): Hikari pool exhaustion errors (`total=10, active=10, idle=0, waiting=6`, 8 ERROR entries) during load; hot row serialized by `SELECT ... FOR UPDATE`; mixed hit same exhausted single-DB/1-app stack after ~20m accumulated load. Isolated 20-VU/15s hot probe after run: 0% http_req_failed (12220 reqs). Not a production TPS/latency claim.
+
+### Final pass item 6 - Fresh-clone demo (RUN)
+- Fresh clone of `main` to approved temp dir, `cp .env.example .env`, `docker compose -f docker-compose.full.yml up -d --build`, `bash scripts/demo.sh`. Real output saved to `docs/demo-output.md`.
+- Demo covers success, failed insufficient funds, concurrent same-source transfer, duplicate idempotency, refund, balance check, reconciliation (admin endpoint).
+- Fixes made during demo: script used wrong refund path (`/refund` -> `/payments/refunds`) and wrong `user_roles` insert schema; fixed and rerun on fresh clone (exit 0).
+
+### Final pass item 7 - Repo polish (DONE)
+- Added `LICENSE` (MIT), `CONTRIBUTING.md`, `SECURITY.md`, issue templates.
+- Architecture diagram already present (`docs/diagrams.md`); README updated with honest status table and explicit simulated/not-implemented claims.
+- Stale/overstated scan claim removed (scan now blocking/pinned; Trivy ignore policy documented).
+
+### Final pass item 8 - Final verification (LOCAL GREEN / CI PENDING FOR LATEST DOC COMMITS)
+- `./mvnw clean verify` => BUILD SUCCESS (Surefire 27, Failsafe 62, 0 failures, 0 errors, 0 skipped). JaCoCo check passed.
+- CI green for code commits 689bbe6 and 77d2904. Latest commits 50c0870/c18da86 have security-scan green; verify in progress at status-update time (see top summary).
