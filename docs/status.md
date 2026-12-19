@@ -3,12 +3,13 @@
 This file tracks implementation status factually.  
 Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 
-**Last updated:** 2026-12-19 (hardening addendum in progress; items 1-7 TESTED locally, CI green through item 5; item 8 next)
+**Last updated:** 2026-12-19 (hardening addendum items 1-8 TESTED locally; CI green through item 7; item 8 CI pending)
 
 ## Summary
 
 - Phases 1-8 implemented/tested (simulated) per earlier entries below.
-- Hardening addendum items 1-7 implemented with real local evidence; item 5 CI verify is green (`a8476af`, run 50473337212). Items 6-7 local full `./mvnw clean verify` passed (26 unit + 36 integration tests, 0 failures/errors); commit/push + CI confirmation pending for the item 6/7 code changes.
+- Hardening addendum items 1-8 implemented with real local evidence. CI verify green for item 5 (`a8476af`, 50473337212) and items 6-7 (`f4d9cfd`, 50478324945). Item 8 local full `./mvnw clean verify` passed (26 unit + 36 integration tests, 0 failures/errors); commit/push + CI confirmation pending.
+- Remaining unresolved work (not falsely claimed done): 5-minute k6 suite for 4 scenarios, blocking HIGH/CRITICAL dependency/container-image scan gate, fresh-clone demo run.
 - No real NPCI/UPI/bank integration; no production/compliance claims.
 
 ## Phase status
@@ -155,5 +156,10 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 - Real broker IT (`KafkaOutboxIT`, Testcontainers `apache/kafka-native:3.8.0`) covers: outbox publish -> consumer processed event row; duplicate Kafka delivery does not create a second `processed_events` row; malformed message lands in `ledger.events.dlq`; broker stop makes publish fail and leaves the event unpublished, broker restart + publisher retry publishes it and the consumer processes it.
 - Fast mock unit tests retained/added (JUnit `@Tag("fast")`): `KafkaOutboxPublisherMockTest` (mark-published only after ack; broker failure leaves unpublished) and `LedgerEventConsumerMockTest` (duplicate skip; malformed message DLQ).
 - Boot 4 wiring fix (required for real broker test): added `spring-boot-starter-kafka` and corrected the Kafka auto-config exclusion to `org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration`.
-- Evidence (local): `./mvnw -o -Dtest='KafkaOutboxPublisherMockTest,LedgerEventConsumerMockTest' -DfailIfNoSpecifiedTests=false test` => 4 tests, 0 failures. `./mvnw -o -Dit.test=KafkaOutboxIT test-compile failsafe:integration-test failsafe:verify` => 3 tests, 0 failures. Full `./mvnw clean verify` => BUILD SUCCESS (26 unit + 36 integration tests, 0 failures, 0 errors).
+- Evidence (local): `./mvnw -o -Dtest='KafkaOutboxPublisherMockTest,LedgerEventConsumerMockTest' -DfailIfNoSpecifiedTests=false test` => 4 tests, 0 failures. `./mvnw -o -Dit.test=KafkaOutboxIT test-compile failsafe:integration-test failsafe:verify` => 3 tests, 0 failures. Full `./mvnw clean verify` => BUILD SUCCESS (26 unit + 36 integration tests, 0 failures, 0 errors). CI verify for commit `f4d9cfd` green (run 50478324945).
 - Next step: item 8 (configure Mockito as a Java agent in Maven Surefire/Failsafe to remove dynamic-attach warning).
+
+### Addendum item 8 - Mockito Java agent configured (TESTED)
+- Added `maven-dependency-plugin` `properties` goal and configured Surefire/Failsafe `argLine` to `-javaagent:${org.mockito:mockito-core:jar} @{argLine}` so Mockito is loaded as an agent (keeps JaCoCo's injected `@{argLine}`).
+- Evidence (local): `./mvnw -o -Dtest='KafkaOutboxPublisherMockTest,LedgerEventConsumerMockTest' -DfailIfNoSpecifiedTests=false test` showed no Mockito self-attach/dynamic-agent warning. Full `./mvnw clean verify` => BUILD SUCCESS (26 unit + 36 integration tests, 0 failures, 0 errors); log contained zero Mockito self-attach/dynamic-agent warnings.
+- Next step: final docs/report update (`docs/overnight-report.md`, README/status consistency), then commit/push/confirm CI green. Unresolved earlier work remains: 5-minute k6 suite for 4 scenarios, blocking HIGH/CRITICAL dependency/container-image scan gate, fresh-clone demo run.
