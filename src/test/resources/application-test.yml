@@ -21,3 +21,5 @@ ledger:
       enabled: false
   recovery:
     enabled: false
+  ops:
+    enabled: false

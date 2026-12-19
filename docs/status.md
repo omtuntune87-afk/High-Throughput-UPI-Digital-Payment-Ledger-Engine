@@ -130,5 +130,11 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 ### Addendum item 3 - jqwik 500 tries with concurrent/refund/failed-payment generation (TESTED)
 - `LedgerPropertyTest` now uses `@Property(tries = 500)` and generates a mix of transfers (including a concurrent pair), refunds bounded by the original transfer, and failed payments; all writes use the restricted `ledger_app` role.
 - Invariants checked after each try: journals balanced, no negative customer balance, balance projection equals sum of entries, failed payments post no journal, refunds never exceed original transfer.
-- Evidence (local): `./mvnw -o -Dtest=LedgerPropertyTest -DfailIfNoSpecifiedTests=false test` -> 500 tries / 500 checks, 0 failures/errors (last passing run 549.5s). An injected bug that skipped the balance projection update failed property with `[projection must equal the sum of entries]` (tries=20 proof run, 1 failure); the bug was removed and the 500-try run passed again.
+- Evidence (local): `./mvnw -o -Dtest=LedgerPropertyTest -DfailIfNoSpecifiedTests=false test` -> 500 tries / 500 checks, 0 failures/errors (last passing run 549.5s). An injected bug that skipped the balance projection update failed property with `[projection must equal the sum of entries]` (tries=20 proof run, 1 failure); the bug was removed and the 500-try run passed again. CI verify run 50471596113 green.
 - Next step: item 4 (one property disables all schedulers in tests, covering tests opt in).
+
+### Addendum item 4 - schedulers gated by one property (TESTED)
+- `SchedulingConfig` (already present) gates `@EnableScheduling` on `ledger.scheduling.enabled`; `application-test.yml` sets it to `false` (and also disables the individual ops scheduler), so outbox/recovery/settlement/integrity jobs never run in normal tests or against a stopped container.
+- Tests: `SchedulingDisabledIT` asserts no `ScheduledAnnotationBeanPostProcessor` bean by default; `SchedulingEnabledIT` opts in with `ledger.scheduling.enabled=true` and asserts the processor plus outbox, recovery and ops scheduler beans are present.
+- Evidence (local): targeted Failsafe run of both classes, 2 tests, 0 failures/errors.
+- Next step: item 5 (restricted `ledger_app` role in all ITs, immutability/unbalanced-journal proof).
