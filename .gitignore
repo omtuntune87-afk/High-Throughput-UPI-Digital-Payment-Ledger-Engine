@@ -22,6 +22,7 @@
 .env
 .env.*
 !.env.example
+!.env.bench
 
 # App local overrides
 application-local.yml

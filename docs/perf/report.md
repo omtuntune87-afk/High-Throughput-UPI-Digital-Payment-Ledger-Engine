@@ -10,7 +10,7 @@
 - App stack: `docker-compose.full.yml` (1 app container + 1 Postgres 16-alpine container). No app/Postgres tuning.
 - Postgres settings: default `postgres:16-alpine` image settings (no custom tuning in compose)
 - Hikari pool: Spring Boot default (pool size 10) — confirmed by app logs during saturation (`total=10, active=10, idle=0`)
-- App rate limit: disabled for benchmark via env (`AUTH_RATE_LIMIT_ENABLED=false`) in `.env` copied from `.env.example` (rate limit was **not** loosened to hide failures)
+- App rate limit: **disabled only for benchmark runs** via `.env.bench` (`AUTH_RATE_LIMIT_ENABLED=false`) to measure app/DB behavior, not auth throttling. `.env.example` keeps rate limiting enabled (`true`).
 - JWT access token TTL: default 15m (`JWT_ACCESS_TTL` default / `JwtService` enforces <= PT15M)
 - k6: `grafana/k6:0.49.0` (`docker run --rm -v $PWD/k6:/scripts grafana/k6:0.49.0 run --summary-trend-stats="avg,min,med,max,p(90),p(95),p(99)" -e BASE_URL=http://host.docker.internal:8080 /scripts/benchmark.js`)
 - k6 script version: `k6/benchmark.js`. Raw output: `docs/perf/k6-5min-raw.txt` (before) and `docs/perf/k6-5min-after-raw.txt` (after fix).

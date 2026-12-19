@@ -20,12 +20,16 @@ Educational backend project that simulates UPI-like payment flows and a double-e
 
 ## Run locally (full stack)
 ```bash
-# requires Docker
-export JWT_SECRET='local-dev-secret-local-dev-secret-32bytes'
+cp .env.example .env   # edit values for local use; never commit .env
 docker compose -f docker-compose.full.yml up --build
 ```
 App: http://localhost:8080  
 Health: http://localhost:8080/actuator/health
+
+For local load/benchmark runs only (rate limiting disabled intentionally for measurement, not for demo/normal use):
+```bash
+docker compose --env-file .env.bench -f docker-compose.full.yml up -d --build
+```
 
 ## Run tests
 ```bash
