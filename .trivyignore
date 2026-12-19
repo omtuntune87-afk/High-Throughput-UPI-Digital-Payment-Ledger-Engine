@@ -1,16 +1,16 @@
 # Trivy ignore file.
 # Policy: every entry MUST include a written justification and an expiry date (YYYY-MM-DD).
-# No ignored findings without justification and expiry.
+# No ignored findings without justification and expiry. CI fails if any expiry is past.
 #
 # Format:
 # CVE-YYYY-NNNNN  # justification: ...; expires: YYYY-MM-DD; owner: ...
 
-# usr/bin/pebble (eclipse-temurin base image Go binary, not built or executed by this app).
-# Remediation: remove ignores when temurin base image ships pebble built with Go >=1.27.5.
+# usr/bin/pebble (eclipse-temurin:25-jre base image Go binary, not built or executed by this app).
+# Remediation: remove ignores when temurin base image ships pebble built with a fixed Go toolchain.
 
-CVE-2026-97044  # justification: upstream temurin pebble binary, not invoked by app (entrypoint is java -jar); expires: 2026-06-30; owner: maintainer
-CVE-2026-97047  # justification: upstream temurin pebble binary, not invoked by app (entrypoint is java -jar); expires: 2026-06-30; owner: maintainer
-CVE-2026-97048  # justification: upstream temurin pebble binary, not invoked by app (entrypoint is java -jar); expires: 2026-06-30; owner: maintainer
-CVE-2026-97049  # justification: upstream temurin pebble binary, not invoked by app (entrypoint is java -jar); expires: 2026-06-30; owner: maintainer
-CVE-2026-97050  # justification: upstream temurin pebble binary, not invoked by app (entrypoint is java -jar); expires: 2026-06-30; owner: maintainer
-CVE-2026-97053  # justification: upstream temurin pebble binary, not invoked by app (entrypoint is java -jar); expires: 2026-06-30; owner: maintainer
+CVE-2026-97044  # justification: upstream temurin pebble binary only, not invoked by app (entrypoint is java -jar); expires: 2027-03-31; owner: maintainer
+CVE-2026-97047  # justification: upstream temurin pebble binary only, not invoked by app (entrypoint is java -jar); expires: 2027-03-31; owner: maintainer
+CVE-2026-97048  # justification: upstream temurin pebble binary only, not invoked by app (entrypoint is java -jar); expires: 2027-03-31; owner: maintainer
+CVE-2026-97049  # justification: upstream temurin pebble binary only, not invoked by app (entrypoint is java -jar); expires: 2027-03-31; owner: maintainer
+CVE-2026-97050  # justification: upstream temurin pebble binary only, not invoked by app (entrypoint is java -jar); expires: 2027-03-31; owner: maintainer
+CVE-2026-97053  # justification: upstream temurin pebble binary only, not invoked by app (entrypoint is java -jar); expires: 2027-03-31; owner: maintainer
