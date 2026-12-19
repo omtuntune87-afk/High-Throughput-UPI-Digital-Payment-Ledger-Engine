@@ -3,15 +3,15 @@
 This file tracks implementation status factually.  
 Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 
-**Last updated:** 2026-12-19 (final pass complete; k6 rerun recorded with p99; local verify green; CI green for pushed code commits)
+**Last updated:** 2026-12-19 (final fixes applied; isolated mixed/hot proof + recovery + trivy expiry CI + bench env)
 
 ## Summary
 
 - Phases 1-8 and hardening addendum items 1-8 implemented/tested (simulated) per entries below.
-- Final pass: reconciliation break-test against real admin/IntegrityService/LedgerRepository path; shared-base role proofs + DELETE-transactions denial (V7) + ArchUnit bypass guard; blocking pinned Trivy dep+image scans with .trivyignore justifications/expiry and Dependabot; 5-minute k6 scenarios run twice (before/after script fix) with raw output + p99; fresh-clone demo run and saved.
-- k6 before/after (local, single-machine Docker Desktop, not production-representative): first run had a script bug (setup JWT reused past 15m TTL) causing 0% hot/mixed and 92.86% duplicate. Fix: per-VU login in `k6/benchmark.js` (no rate-limit/security weakening). After rerun: successful transfers 99.99% (24141/24143), overspend 100% 201/409, duplicate 100%, hot 44.60% 201/409, mixed 0%/0% under saturation. p99 10.98ms overall / 11.72ms expected-response. Evidence: `docs/perf/k6-5min-raw.txt`, `docs/perf/k6-5min-after-raw.txt`, `docs/perf/report.md`.
-- Latest local verify: `./mvnw clean verify` BUILD SUCCESS (Surefire 27, Failsafe 62, 0 failures, 0 errors, 0 skipped; JaCoCo check passed).
-- CI green (push): `689bbe6` verify 50489223634 + security-scan 50489223694; `77d2904` verify 50490578684 + security-scan 50490578776; `50c0870` verify 50491892440 + security-scan 50491892439; `c18da86` verify 50491981657 + security-scan 50491981659.
+- Final pass: reconciliation break-test against real admin/IntegrityService/LedgerRepository path; shared-base role proofs + DELETE-transactions denial (V7) + ArchUnit bypass guard; blocking pinned Trivy dep+image scans with .trivyignore justifications+expiry and CI expiry-date check; 5-minute k6 scenarios run (before/after fix) plus isolated mixed/hot fresh-stack runs with recovery proof; fresh-clone demo run and saved.
+- k6 (local, single-machine Docker Desktop, not production-representative): initial combined run had k6 JWT-expiry script bug (fixed: per-VU login). Combined after-fix: success 99.99%, overspend 100%, duplicate 100%, hot 44.60%, mixed 0% under 26-min sequential saturation. Isolated fresh-stack 5m runs: mixed 99.99% (223027/223048, p99 47.93ms), hot 99.99% (135496/135508, p99 125.82ms). 60s post-hot recovery: health UP, balance 200, transfer 201. DB lock sample showed expected `FOR UPDATE` row-lock waits; no idle-in-transaction leak observed. Hardening: Hikari `connectionInitSql` sets `lock_timeout=2s`/`statement_timeout=10s` (`DbTimeoutConfigIT`). Rate limiting disabled only in `.env.bench`.
+- Latest local verify: `./mvnw clean verify` BUILD SUCCESS (Surefire 28, Failsafe 62, 0 failures, 0 errors, 0 skipped; JaCoCo check passed).
+- CI: see latest push runs (security-scan + verify) on `main`.
 - No real NPCI/UPI/bank integration; no production/compliance claims.
 
 ## Phase status
@@ -214,3 +214,24 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 ### Final pass item 8 - Final verification (LOCAL GREEN / CI PENDING FOR LATEST DOC COMMITS)
 - `./mvnw clean verify` => BUILD SUCCESS (Surefire 27, Failsafe 62, 0 failures, 0 errors, 0 skipped). JaCoCo check passed.
 - CI green for code commits 689bbe6 and 77d2904. Latest commits 50c0870/c18da86 have security-scan green; verify in progress at status-update time (see top summary).
+
+## Final fixes (2026-12-19)
+
+### Mixed/hot isolated proof + recovery (TESTED)
+- Mixed-only on fresh stack (5m, 10 VUs): 99.99% checks (223027/223048), balance 99.98%, transfer 99.99%, p99 47.93ms (`docs/perf/k6-mixed-only.txt`).
+- Hot-only on fresh stack (5m, 20 VUs): 99.99% checks (135496/135508), p99 125.82ms (`docs/perf/k6-hot-only.txt`).
+- Recovery (60s after hot-only): `/actuator/health` UP, balance read HTTP 200, transfer HTTP 201 SUCCESS.
+- DB evidence during hot contention: `pg_stat_activity` showed `Lock/transactionid` + `Lock/tuple` waits on `SELECT ... FOR UPDATE OF b` (account_balances) with short xact ages; no idle-in-transaction leak observed.
+- Hardening: `spring.datasource.hikari.connection-init-sql` sets `lock_timeout=2s` and `statement_timeout=10s` (configurable). Regression test: `DbTimeoutConfigIT` (passes).
+- Conclusion: combined-run mixed/hot degradation was local saturation/resource pressure on single Docker Desktop stack, not broken transfer/balance logic.
+
+### Trivy ignore expiry enforcement (IMPLEMENTED)
+- Re-reviewed `.trivyignore` entries (temurin pebble Go binary only; not app code). Expiries set to 2027-03-31.
+- Added `scripts/check-trivyignore.py` and CI step in `security-scan.yml` that fails when justification is missing or expiry date has passed.
+
+### Benchmark env separation (IMPLEMENTED)
+- `.env.example` restored to `AUTH_RATE_LIMIT_ENABLED=true`.
+- Added `.env.bench` (rate limiting disabled only for local benchmark runs) and documented in README/report.
+
+### Evidence/claims cleanup (DONE)
+- README/perf report/status/overnight report updated to match observed evidence; no production/TPS claims.

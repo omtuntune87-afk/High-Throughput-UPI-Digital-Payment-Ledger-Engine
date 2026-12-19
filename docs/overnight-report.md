@@ -117,3 +117,13 @@ Still unresolved / caveats (do not claim done):
 - Hot-account/mixed k6 scenarios saturate this local single-machine Docker stack (Hikari pool 10 / single Postgres / row-lock contention). Not a production TPS/latency claim.
 - p99 exported for after-run only (before run lacked `--summary-trend-stats`); both raw outputs kept.
 - No real NPCI/UPI/bank/PSP integration; no production readiness/compliance claim.
+
+## Final fixes (2026-12-19, post-rerun)
+
+- Mixed-only fresh-stack 5m run: 99.99% (223027/223048), p99 47.93ms (`docs/perf/k6-mixed-only.txt`).
+- Hot-only fresh-stack 5m run: 99.99% (135496/135508), p99 125.82ms (`docs/perf/k6-hot-only.txt`).
+- 60s post-hot recovery: health UP, balance 200, transfer 201. DB lock sample showed expected FOR UPDATE row-lock waits; no idle-in-transaction leak observed.
+- Added Hikari connection init SQL (`lock_timeout=2s`, `statement_timeout=10s`) + `DbTimeoutConfigIT`.
+- `.trivyignore` re-reviewed; expiries set future (2027-03-31); CI step fails expired/missing-justification entries (`scripts/check-trivyignore.py`).
+- `.env.example` rate limiting restored to enabled; `.env.bench` added for benchmark-only runs; docs updated.
+- Evidence supports local-stack saturation explanation for prior combined-run degradation; not a production claim.
