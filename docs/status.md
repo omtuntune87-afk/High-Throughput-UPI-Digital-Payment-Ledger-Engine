@@ -136,5 +136,12 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 ### Addendum item 4 - schedulers gated by one property (TESTED)
 - `SchedulingConfig` (already present) gates `@EnableScheduling` on `ledger.scheduling.enabled`; `application-test.yml` sets it to `false` (and also disables the individual ops scheduler), so outbox/recovery/settlement/integrity jobs never run in normal tests or against a stopped container.
 - Tests: `SchedulingDisabledIT` asserts no `ScheduledAnnotationBeanPostProcessor` bean by default; `SchedulingEnabledIT` opts in with `ledger.scheduling.enabled=true` and asserts the processor plus outbox, recovery and ops scheduler beans are present.
-- Evidence (local): targeted Failsafe run of both classes, 2 tests, 0 failures/errors.
+- Evidence (local): targeted Failsafe run of both classes, 2 tests, 0 failures/errors. CI verify run 50472424694 green.
 - Next step: item 5 (restricted `ledger_app` role in all ITs, immutability/unbalanced-journal proof).
+
+### Addendum item 5 - least-privilege ledger_app in integration tests (TESTED)
+- `V6__restrict_ledger_app_privileges.sql` revokes UPDATE/DELETE on `ledger.journal_entries` and `ledger.journal_lines` and grants only SELECT/INSERT to `ledger_app`; test bootstrap and Docker role init document the same production-style setup.
+- All ITs use `ledger_app` through `PostgresIntegrationTest`; `PostgresFlywayStartupIT` role-separation checks now use the app role for application-level assertions. `FailureChaosIT` still uses an admin connection only to terminate a backend (refactored in item 6).
+- Tests: `RestrictedLedgerRoleIT` asserts `current_user = ledger_app`, UPDATE/DELETE on posted journal rows fail, and an unbalanced journal fails at commit.
+- Evidence (local): targeted Failsafe run of `RestrictedLedgerRoleIT` + `PostgresFlywayStartupIT`, 6 tests, 0 failures/errors.
+- Next step: item 6 (`FailureChaosIT` shared setup, Postgres stop/restart during in-flight payment, reconcile, same Idempotency-Key retry).

@@ -81,15 +81,16 @@ class PostgresFlywayStartupIT {
 
     @Test
     void flywayBaselineAppliedAndRoleSeparationIsEnforced() throws Exception {
-        try (Connection admin = DriverManager.getConnection(POSTGRES.getJdbcUrl(), ADMIN_USER, ADMIN_PASSWORD)) {
-            assertThat(queryString(admin,
+        // All application-level assertions use the restricted ledger_app role.
+        try (Connection app = DriverManager.getConnection(POSTGRES.getJdbcUrl(), APP_USER, APP_PASSWORD)) {
+            assertThat(queryString(app,
                     "select table_schema from information_schema.tables where table_name = 'flyway_schema_history'"))
                     .isEqualTo("ledger");
-            assertThat(queryLong(admin, "select count(*) from ledger.flyway_schema_history where success = true"))
+            assertThat(queryLong(app, "select count(*) from ledger.flyway_schema_history where success = true"))
                     .isGreaterThanOrEqualTo(1);
-            assertThat(queryString(admin,
+            assertThat(queryString(app,
                     "select has_schema_privilege('ledger_app', 'ledger', 'USAGE')::text")).isEqualTo("true");
-            assertThat(queryString(admin,
+            assertThat(queryString(app,
                     "select has_schema_privilege('ledger_app', 'ledger', 'CREATE')::text")).isEqualTo("false");
         }
 

@@ -16,3 +16,6 @@ ALTER DEFAULT PRIVILEGES FOR ROLE ledger_migrator IN SCHEMA ledger
     GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ledger_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE ledger_migrator IN SCHEMA ledger
     GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO ledger_app;
+
+-- V6__restrict_ledger_app_privileges.sql revokes UPDATE/DELETE on journal tables
+-- after Flyway creates them, so tests run with the production least-privilege role.

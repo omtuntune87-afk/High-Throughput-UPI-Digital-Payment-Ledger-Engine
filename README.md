@@ -54,6 +54,7 @@ Covers: success, duplicate idempotency, failed transfer, concurrent transfers, r
 - `JWT_SECRET` is required (>=32 bytes) and must be supplied via env/secret manager.
 - Boot's generated default security user is disabled (tested); the app has no `UserDetailsService` bean.
 - Springdoc API docs and Swagger UI are disabled by default; enable only with the `dev` profile (tested).
+- All integration tests use the restricted `ledger_app` role. Posted journal rows are append-only: UPDATE/DELETE is denied, and unbalanced journals fail at commit (tested).
 - No secrets committed. `.env` is ignored.
 - Rate limiting is per-instance in-memory (SIMULATED/local).
 

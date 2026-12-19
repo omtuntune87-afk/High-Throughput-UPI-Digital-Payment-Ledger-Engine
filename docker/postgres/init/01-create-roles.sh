@@ -29,4 +29,8 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-S
       GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ${LEDGER_APP_USER};
   ALTER DEFAULT PRIVILEGES FOR ROLE ${LEDGER_MIGRATOR_USER} IN SCHEMA ledger
       GRANT USAGE, SELECT ON SEQUENCES TO ${LEDGER_APP_USER};
+
+  -- V6__restrict_ledger_app_privileges.sql revokes UPDATE/DELETE on posted
+  -- journal tables after Flyway creates them. Keep LEDGER_APP_USER=ledger_app
+  -- (the default) so that migration targets the same runtime role.
 SQL
