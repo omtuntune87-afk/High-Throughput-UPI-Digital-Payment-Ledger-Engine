@@ -9,7 +9,10 @@ RUN ./mvnw -q -DskipTests package
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app
-RUN useradd -r -u 10001 appuser
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -r -u 10001 appuser
 COPY --from=build /app/target/*.jar app.jar
 USER appuser
 EXPOSE 8080

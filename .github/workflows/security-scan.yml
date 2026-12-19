@@ -4,15 +4,72 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  trivy-fs:
+  trivy:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    timeout-minutes: 20
+    env:
+      TRIVY_VERSION: "0.60.0"
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4.2.2
 
-      - name: Trivy filesystem scan (report)
-        continue-on-error: true
-        run: docker run --rm -v "$PWD:/work" aquasec/trivy:latest fs --exit-code 0 --severity CRITICAL,HIGH --no-progress --scanners vuln /work
+      - name: Cache Trivy DB
+        uses: actions/cache@v4.2.3
+        with:
+          path: .trivycache
+          key: trivy-db-${{ runner.os }}-${{ env.TRIVY_VERSION }}
+          restore-keys: |
+            trivy-db-${{ runner.os }}-
+
+      - name: Build application image
+        run: docker build -t upi-ledger-engine:ci .
+
+      - name: Trivy dependency/filesystem scan (blocking HIGH/CRITICAL unfixed)
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if docker run --rm \
+              -v "$PWD:/work" \
+              -v "$PWD/.trivycache:/root/.cache/trivy" \
+              aquasec/trivy:${TRIVY_VERSION} fs \
+                --cache-dir /root/.cache/trivy \
+                --scanners vuln \
+                --severity CRITICAL,HIGH \
+                --ignore-unfixed=false \
+                --exit-code 1 \
+                --no-progress \
+                --ignorefile /work/.trivyignore \
+                /work; then
+              exit 0
+            fi
+            echo "Trivy fs scan attempt ${attempt} failed; retrying after DB/rate-limit backoff..."
+            sleep $((attempt * 20))
+          done
+          exit 1
+
+      - name: Trivy container image scan (blocking HIGH/CRITICAL unfixed)
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if docker run --rm \
+              -v /var/run/docker.sock:/var/run/docker.sock \
+              -v "$PWD/.trivycache:/root/.cache/trivy" \
+              -v "$PWD/.trivyignore:/work/.trivyignore:ro" \
+              aquasec/trivy:${TRIVY_VERSION} image \
+                --cache-dir /root/.cache/trivy \
+                --severity CRITICAL,HIGH \
+                --ignore-unfixed=false \
+                --exit-code 1 \
+                --no-progress \
+                --ignorefile /work/.trivyignore \
+                upi-ledger-engine:ci; then
+              exit 0
+            fi
+            echo "Trivy image scan attempt ${attempt} failed; retrying after DB/rate-limit backoff..."
+            sleep $((attempt * 20))
+          done
+          exit 1
