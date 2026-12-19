@@ -54,14 +54,14 @@ echo "== duplicate transfer (same idempotency key) =="
 curl -sf -X POST "$BASE_URL/api/v1/payments/transfer" -H "Authorization: Bearer $AT" -H 'Content-Type: application/json' -H "Idempotency-Key: demo-tx-${SUFFIX}" -d "{\"fromAccountId\":\"$AA\",\"toVpa\":\"demo-b-${SUFFIX}@sim\",\"amountPaise\":1000}" | json
 
 echo "== refund (receiver refunds sender; partial) =="
-curl -s -X POST "$BASE_URL/api/v1/payments/refund" -H "Authorization: Bearer $BT" -H 'Content-Type: application/json' -H "Idempotency-Key: demo-refund-${SUFFIX}" -d "{\"originalTransactionId\":\"$TXN_ID\",\"amountPaise\":500}" | json
+curl -s -X POST "$BASE_URL/api/v1/payments/refunds" -H "Authorization: Bearer $BT" -H 'Content-Type: application/json' -H "Idempotency-Key: demo-refund-${SUFFIX}" -d "{\"originalTransactionId\":\"$TXN_ID\",\"amountPaise\":500}" | json
 
 echo "== balances after refund =="
 curl -sf "$BASE_URL/api/v1/accounts/$AA/balance" -H "Authorization: Bearer $AT" | json
 curl -sf "$BASE_URL/api/v1/accounts/$BA/balance" -H "Authorization: Bearer $BT" | json
 
 echo "== reconciliation (admin) =="
-docker compose -f "$COMPOSE_FILE" exec -T db psql -U "${POSTGRES_ADMIN_USER:-postgres}" -d "${POSTGRES_DB:-ledger}" -c "INSERT INTO ledger.user_roles (user_id, role) VALUES ('${ADMIN_USER_ID}','ADMIN') ON CONFLICT DO NOTHING;" >/dev/null
+docker compose -f "$COMPOSE_FILE" exec -T db psql -U "${POSTGRES_ADMIN_USER:-postgres}" -d "${POSTGRES_DB:-ledger}" -c "INSERT INTO ledger.user_roles (user_id, role_id, granted_at) VALUES ('${ADMIN_USER_ID}', 2, NOW()) ON CONFLICT DO NOTHING;" >/dev/null
 # re-login to pick up ADMIN role in JWT? JWT contains roles at issuance time; easier to login again.
 ADMIN_LOGIN=$(curl -sf -X POST "$BASE_URL/api/v1/auth/login" -H 'Content-Type: application/json' -d "{\"email\":\"$EMAIL_A\",\"password\":\"password-123\"}")
 ADMIN_TOKEN=$(echo "$ADMIN_LOGIN" | python3 -c 'import sys,json; print(json.load(sys.stdin)["accessToken"])')
