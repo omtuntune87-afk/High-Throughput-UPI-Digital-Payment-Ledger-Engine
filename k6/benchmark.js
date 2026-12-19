@@ -69,6 +69,12 @@ function getJson(path, token) {
   return http.get(`${BASE}${path}`, { headers: { Authorization: `Bearer ${token}` } });
 }
 
+function login(email, password) {
+  const res = postJson('/api/v1/auth/login', { email, password });
+  if (res.status !== 200) return null;
+  return res.json().accessToken;
+}
+
 export function setup() {
   const suffix = `${Date.now()}`;
   const users = {};
@@ -120,35 +126,39 @@ export function setup() {
 
   return {
     suffix,
-    payerToken: users.payer.token,
+    payerEmail: users.payer.email, payerPassword: 'password-123', payerToken: users.payer.token,
     payerAccount,
     payeeVpa: `payee-${suffix}@sim`,
-    overspendToken: users.overspend.token,
+    overspendEmail: users.overspend.email, overspendPassword: 'password-123', overspendToken: users.overspend.token,
     overspendAccount,
-    idemToken: users.idem.token,
+    idemEmail: users.idem.email, idemPassword: 'password-123', idemToken: users.idem.token,
     idemAccount,
     fixedIdemKey,
     firstIdemBody: first.body,
-    hotToken: users.hot.token,
+    hotEmail: users.hot.email, hotPassword: 'password-123', hotToken: users.hot.token,
     hotAccount,
-    payeeToken: users.payee.token,
+    payeeEmail: users.payee.email, payeePassword: 'password-123', payeeToken: users.payee.token,
     readerAccount: payeeAccount,
   };
 }
 
+let payerToken;
 export function successfulTransfer(data) {
+  if (__ITER === 0) payerToken = login(data.payerEmail, data.payerPassword) || data.payerToken;
   const res = postJson('/api/v1/payments/transfer', {
     fromAccountId: data.payerAccount, toVpa: data.payeeVpa, amountPaise: 1,
-  }, data.payerToken, `ok-${__VU}-${__ITER}-${data.suffix}`);
+  }, payerToken, `ok-${__VU}-${__ITER}-${data.suffix}`);
   transferOk.add(res.status === 201);
   check(res, { 'transfer 201': (r) => r.status === 201 });
   sleep(0.05);
 }
 
+let overspendToken;
 export function concurrentOverspend(data) {
+  if (__ITER === 0) overspendToken = login(data.overspendEmail, data.overspendPassword) || data.overspendToken;
   const res = postJson('/api/v1/payments/transfer', {
     fromAccountId: data.overspendAccount, toVpa: data.payeeVpa, amountPaise: 80000,
-  }, data.overspendToken, `overspend-${__VU}-${__ITER}-${data.suffix}`);
+  }, overspendToken, `overspend-${__VU}-${__ITER}-${data.suffix}`);
   // either 201 (won race) or 409 insufficient funds; both are correct
   const ok = res.status === 201 || res.status === 409;
   overspendExpected.add(ok);
@@ -156,32 +166,42 @@ export function concurrentOverspend(data) {
   sleep(0.05);
 }
 
+let idemToken;
 export function duplicateIdempotency(data) {
+  if (__ITER === 0) idemToken = login(data.idemEmail, data.idemPassword) || data.idemToken;
   const res = postJson('/api/v1/payments/transfer', {
     fromAccountId: data.idemAccount, toVpa: data.payeeVpa, amountPaise: 1,
-  }, data.idemToken, data.fixedIdemKey);
+  }, idemToken, data.fixedIdemKey);
   const same = res.status === 201 && res.body === data.firstIdemBody;
   duplicateSame.add(same);
   check(res, { 'duplicate returns 201': (r) => r.status === 201 });
   sleep(0.05);
 }
 
+let hotToken;
 export function hotAccountContention(data) {
+  if (__ITER === 0) hotToken = login(data.hotEmail, data.hotPassword) || data.hotToken;
   const res = postJson('/api/v1/payments/transfer', {
     fromAccountId: data.hotAccount, toVpa: data.payeeVpa, amountPaise: 1,
-  }, data.hotToken, `hot-${__VU}-${__ITER}-${data.suffix}`);
+  }, hotToken, `hot-${__VU}-${__ITER}-${data.suffix}`);
   check(res, { 'hot transfer 201 or 409': (r) => r.status === 201 || r.status === 409 || r.status === 400 });
   sleep(0.02);
 }
 
+let mixedPayeeToken;
+let mixedPayerToken;
 export function mixedReadWrite(data) {
+  if (__ITER === 0) {
+    mixedPayeeToken = login(data.payeeEmail, data.payeePassword) || data.payeeToken;
+    mixedPayerToken = login(data.payerEmail, data.payerPassword) || data.payerToken;
+  }
   if (__ITER % 3 === 0) {
-    const res = getJson(`/api/v1/accounts/${data.readerAccount}/balance`, data.payeeToken);
+    const res = getJson(`/api/v1/accounts/${data.readerAccount}/balance`, mixedPayeeToken);
     check(res, { 'balance 200': (r) => r.status === 200 });
   } else {
     const res = postJson('/api/v1/payments/transfer', {
       fromAccountId: data.payerAccount, toVpa: data.payeeVpa, amountPaise: 1,
-    }, data.payerToken, `mixed-${__VU}-${__ITER}-${data.suffix}`);
+    }, mixedPayerToken, `mixed-${__VU}-${__ITER}-${data.suffix}`);
     check(res, { 'mixed transfer 201': (r) => r.status === 201 });
   }
   sleep(0.05);
