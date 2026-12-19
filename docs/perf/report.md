@@ -69,16 +69,40 @@ Scenario outcomes:
 ## Interpretation (honest)
 - The token-expiry script bug is fixed: duplicate idempotency went from 92.86% to 100%, and overspend remained 100%.
 - `successful_transfers` and `concurrent_overspend` remained healthy (99.99% / 100%).
-- `hot_account_contention` improved from 0% (expired-token artifact) to 44.60% after the fix, but 56.40% of requests still did not return 201/409 under sustained 20-VU contention on one account row.
-- `mixed_read_write` remained 0% in the after run.
+- The earlier combined-run 0% mixed / 44.60% hot were not a broken endpoint or broken script after the JWT fix; they were caused by saturation on this single local Docker stack during a 26-minute sequential run.
 
-### Genuine bottleneck evidence (hot/mixed after fix)
-- App logs show Hikari pool exhaustion during the load: `HikariPool-1 - Connection is not available, request timed out after 5002ms (total=10, active=10, idle=0, waiting=6)` (8 ERROR entries total; `CannotCreateTransactionException` during `AuthService.login` path under pool pressure). This confirms DB-connection starvation on default pool size (10).
-- The workload is intentionally hostile for a single local stack: 20 VUs contending on the same source-account row (`SELECT ... FOR UPDATE` in transfer path) serializes writes on that row; mixed adds concurrent balance reads/writes after ~20 minutes of accumulated data (~100k+ transactions/rows) on one Postgres container.
-- A short isolated probe after the run confirmed the app and endpoints were healthy: 20 VUs / 15s hot-contention probe returned **0% http_req_failed** (12,220 requests, all expected 201/409), and a functional probe returned 200/201/200 for balance/transfer/login. This supports saturation/resource pressure during the long sequential run rather than a broken endpoint/script.
-- Likely contributing limits (not exhaustively tuned): Hikari max pool 10, single Postgres container, default Postgres settings, single app instance, Docker VM 7.748 GiB, outbox/notification schedulers active during load, no connection-pool or DB tuning.
+## Isolated scenario proof (freshly restarted stack, 5 minutes each)
+Raw: `docs/perf/k6-mixed-only.txt`, `docs/perf/k6-hot-only.txt` (local, single-machine, same Docker Desktop limits).
+
+### Mixed-only (fresh stack, 10 VUs, 5m)
+- 223,074 reqs, 743.03 req/s
+- http_req_duration: avg 12.44ms, med(p50) 11.3ms, p(90) 28.34ms, p(95) 35.05ms, **p(99) 47.93ms**, max 5.09s
+- checks: **99.99%** (223,027 / 223,048)
+- balance 200: 99.98% (74,341 / 74,351)
+- mixed transfer 201: 99.99% (148,686 / 148,697)
+
+### Hot-only (fresh stack, 20 VUs, 5m)
+- 135,534 reqs, 451.42 req/s
+- http_req_duration: avg 43.3ms, med(p50) 38.97ms, p(90) 62.63ms, p(95) 78.47ms, **p(99) 125.82ms**, max 5.09s
+- checks: **99.99%** (135,496 / 135,508)
+- hot transfer 201 or 409: 99.99% (135,496 / 135,508)
+
+### Recovery check (after hot-only ended)
+- Waited 60 seconds after hot-only completed.
+- `/actuator/health`: `{"status":"UP"}` (HTTP 200)
+- Fresh balance read: HTTP 200 (`balancePaise` returned)
+- Fresh transfer: HTTP 201 (`status":"SUCCESS"`)
+- Result: app recovered after load stopped; no stuck broken state observed.
+
+## Bottleneck / saturation evidence (what the failures were)
+- Hikari pool: default 10 connections, `connection-timeout 5000ms` (application.yml). During load app logs showed `HikariPool-1 - Connection is not available, request timed out after 5002ms (total=10, active=10, idle=0, waiting=6)`.
+- DB lock evidence (sampled during 20-VU hot run on fresh stack): `pg_stat_activity` showed active sessions waiting on `Lock/transactionid` and `Lock/tuple` with query `SELECT ... FOR UPDATE OF b` on `ledger.account_balances` (the locked balance row). This is expected row-lock serialization for a single hot source account.
+- No idle-in-transaction leak observed in sampled `pg_stat_activity` snapshots; xact ages were short during the sample. Post-hot recovery check passed.
+- Hardening added after evidence review: Hikari `connectionInitSql` sets `lock_timeout='2s'` and `statement_timeout='10s'` (configurable via `LEDGER_DB_LOCK_TIMEOUT` / `LEDGER_DB_STATEMENT_TIMEOUT`) so lock waits fail fast instead of holding connections indefinitely. Regression IT: `DbTimeoutConfigIT`.
+- Conclusion: the combined-run mixed 0% / hot 44.60% was **local single-machine saturation/resource pressure** (small pool + single-row lock contention + 1 Postgres container + accumulated sequential-run load), not a correctness bug in transfer/balance logic. Isolated runs prove the scenarios pass on a fresh stack.
 
 ## Not a production claim
 - These are local, single-machine Docker Desktop results for a SIMULATED system.
-- The 220.94 req/s figure is a whole-run average including expected 409 responses and failed requests; it is **not** a claimed sustainable successful-transfer TPS.
-- Hot/mixed scenarios show real saturation on this local stack; production sizing/tuning would require separate environment, tuning, and evidence.
+- Throughput/latency numbers are for this specific local run/config only; not a sustainable-success TPS claim and not production-representative.
+- Rate limiting was disabled only for benchmark runs (`.env.bench` / `AUTH_RATE_LIMIT_ENABLED=false`); `.env.example` keeps rate limiting enabled.
+

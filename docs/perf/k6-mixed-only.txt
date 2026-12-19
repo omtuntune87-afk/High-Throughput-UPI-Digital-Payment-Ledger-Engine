@@ -1,0 +1,964 @@
+
+          /\      |‾‾| /‾‾/   /‾‾/   
+     /\  /  \     |  |/  /   /  /    
+    /  \/    \    |     (   /   ‾‾\  
+   /          \   |  |\  \ |  (‾)  | 
+  / __________ \  |__| \__\ \_____/ .io
+
+     execution: local
+        script: /scripts/k6-mixed-only.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 10 max VUs, 5m30s max duration (incl. graceful stop):
+              * mixed_read_write: 10 looping VUs for 5m0s (exec: mixedReadWrite, gracefulStop: 30s)
+
+
+running (0m01.0s), 10/10 VUs, 0 complete and 0 interrupted iterations
+mixed_read_write   [   0% ] 10 VUs  0m00.8s/5m0s
+
+running (0m02.0s), 10/10 VUs, 0 complete and 0 interrupted iterations
+mixed_read_write   [   1% ] 10 VUs  0m01.8s/5m0s
+
+running (0m03.0s), 10/10 VUs, 0 complete and 0 interrupted iterations
+mixed_read_write   [   1% ] 10 VUs  0m02.8s/5m0s
+
+running (0m04.0s), 10/10 VUs, 0 complete and 0 interrupted iterations
+mixed_read_write   [   1% ] 10 VUs  0m03.8s/5m0s
+
+running (0m05.0s), 10/10 VUs, 0 complete and 0 interrupted iterations
+mixed_read_write   [   2% ] 10 VUs  0m04.8s/5m0s
+
+running (0m06.0s), 10/10 VUs, 0 complete and 0 interrupted iterations
+mixed_read_write   [   2% ] 10 VUs  0m05.8s/5m0s
+
+running (0m07.0s), 10/10 VUs, 0 complete and 0 interrupted iterations
+mixed_read_write   [   2% ] 10 VUs  0m06.8s/5m0s
+
+running (0m08.0s), 10/10 VUs, 0 complete and 0 interrupted iterations
+mixed_read_write   [   3% ] 10 VUs  0m07.8s/5m0s
+
+running (0m09.0s), 10/10 VUs, 0 complete and 0 interrupted iterations
+mixed_read_write   [   3% ] 10 VUs  0m08.8s/5m0s
+
+running (0m10.0s), 10/10 VUs, 0 complete and 0 interrupted iterations
+mixed_read_write   [   3% ] 10 VUs  0m09.8s/5m0s
+
+running (0m11.0s), 10/10 VUs, 401 complete and 0 interrupted iterations
+mixed_read_write   [   4% ] 10 VUs  0m10.8s/5m0s
+
+running (0m12.0s), 10/10 VUs, 1446 complete and 0 interrupted iterations
+mixed_read_write   [   4% ] 10 VUs  0m11.8s/5m0s
+
+running (0m13.0s), 10/10 VUs, 2584 complete and 0 interrupted iterations
+mixed_read_write   [   4% ] 10 VUs  0m12.8s/5m0s
+
+running (0m14.0s), 10/10 VUs, 3795 complete and 0 interrupted iterations
+mixed_read_write   [   5% ] 10 VUs  0m13.8s/5m0s
+
+running (0m15.0s), 10/10 VUs, 5017 complete and 0 interrupted iterations
+mixed_read_write   [   5% ] 10 VUs  0m14.8s/5m0s
+
+running (0m16.0s), 10/10 VUs, 6250 complete and 0 interrupted iterations
+mixed_read_write   [   5% ] 10 VUs  0m15.8s/5m0s
+
+running (0m17.0s), 10/10 VUs, 7534 complete and 0 interrupted iterations
+mixed_read_write   [   6% ] 10 VUs  0m16.8s/5m0s
+
+running (0m18.0s), 10/10 VUs, 8698 complete and 0 interrupted iterations
+mixed_read_write   [   6% ] 10 VUs  0m17.8s/5m0s
+
+running (0m19.0s), 10/10 VUs, 9921 complete and 0 interrupted iterations
+mixed_read_write   [   6% ] 10 VUs  0m18.8s/5m0s
+
+running (0m20.0s), 10/10 VUs, 11157 complete and 0 interrupted iterations
+mixed_read_write   [   7% ] 10 VUs  0m19.8s/5m0s
+
+running (0m21.0s), 10/10 VUs, 12385 complete and 0 interrupted iterations
+mixed_read_write   [   7% ] 10 VUs  0m20.8s/5m0s
+
+running (0m22.0s), 10/10 VUs, 13626 complete and 0 interrupted iterations
+mixed_read_write   [   7% ] 10 VUs  0m21.8s/5m0s
+
+running (0m23.0s), 10/10 VUs, 14860 complete and 0 interrupted iterations
+mixed_read_write   [   8% ] 10 VUs  0m22.8s/5m0s
+
+running (0m24.0s), 10/10 VUs, 16076 complete and 0 interrupted iterations
+mixed_read_write   [   8% ] 10 VUs  0m23.8s/5m0s
+
+running (0m25.0s), 10/10 VUs, 17265 complete and 0 interrupted iterations
+mixed_read_write   [   8% ] 10 VUs  0m24.8s/5m0s
+
+running (0m26.0s), 10/10 VUs, 18426 complete and 0 interrupted iterations
+mixed_read_write   [   9% ] 10 VUs  0m25.8s/5m0s
+
+running (0m27.0s), 10/10 VUs, 19572 complete and 0 interrupted iterations
+mixed_read_write   [   9% ] 10 VUs  0m26.8s/5m0s
+
+running (0m28.0s), 10/10 VUs, 20682 complete and 0 interrupted iterations
+mixed_read_write   [   9% ] 10 VUs  0m27.8s/5m0s
+
+running (0m29.0s), 10/10 VUs, 21793 complete and 0 interrupted iterations
+mixed_read_write   [  10% ] 10 VUs  0m28.8s/5m0s
+
+running (0m30.0s), 10/10 VUs, 22886 complete and 0 interrupted iterations
+mixed_read_write   [  10% ] 10 VUs  0m29.8s/5m0s
+
+running (0m31.0s), 10/10 VUs, 23943 complete and 0 interrupted iterations
+mixed_read_write   [  10% ] 10 VUs  0m30.8s/5m0s
+
+running (0m32.0s), 10/10 VUs, 25003 complete and 0 interrupted iterations
+mixed_read_write   [  11% ] 10 VUs  0m31.8s/5m0s
+
+running (0m33.0s), 10/10 VUs, 26058 complete and 0 interrupted iterations
+mixed_read_write   [  11% ] 10 VUs  0m32.8s/5m0s
+
+running (0m34.0s), 10/10 VUs, 27094 complete and 0 interrupted iterations
+mixed_read_write   [  11% ] 10 VUs  0m33.8s/5m0s
+
+running (0m35.0s), 10/10 VUs, 28120 complete and 0 interrupted iterations
+mixed_read_write   [  12% ] 10 VUs  0m34.8s/5m0s
+
+running (0m36.0s), 10/10 VUs, 29121 complete and 0 interrupted iterations
+mixed_read_write   [  12% ] 10 VUs  0m35.8s/5m0s
+
+running (0m37.0s), 10/10 VUs, 30122 complete and 0 interrupted iterations
+mixed_read_write   [  12% ] 10 VUs  0m36.8s/5m0s
+
+running (0m38.0s), 10/10 VUs, 31098 complete and 0 interrupted iterations
+mixed_read_write   [  13% ] 10 VUs  0m37.8s/5m0s
+
+running (0m39.0s), 10/10 VUs, 32053 complete and 0 interrupted iterations
+mixed_read_write   [  13% ] 10 VUs  0m38.8s/5m0s
+
+running (0m40.0s), 10/10 VUs, 33009 complete and 0 interrupted iterations
+mixed_read_write   [  13% ] 10 VUs  0m39.8s/5m0s
+
+running (0m41.0s), 10/10 VUs, 33952 complete and 0 interrupted iterations
+mixed_read_write   [  14% ] 10 VUs  0m40.8s/5m0s
+
+running (0m42.0s), 10/10 VUs, 34889 complete and 0 interrupted iterations
+mixed_read_write   [  14% ] 10 VUs  0m41.8s/5m0s
+time="2026-12-19T16:20:02Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/payments/transfer\": request timeout"
+
+running (0m43.0s), 10/10 VUs, 35817 complete and 0 interrupted iterations
+mixed_read_write   [  14% ] 10 VUs  0m42.8s/5m0s
+time="2026-12-19T16:20:03Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/payments/transfer\": request timeout"
+
+running (0m44.0s), 10/10 VUs, 36721 complete and 0 interrupted iterations
+mixed_read_write   [  15% ] 10 VUs  0m43.8s/5m0s
+
+running (0m45.0s), 10/10 VUs, 37627 complete and 0 interrupted iterations
+mixed_read_write   [  15% ] 10 VUs  0m44.8s/5m0s
+
+running (0m46.0s), 10/10 VUs, 38526 complete and 0 interrupted iterations
+mixed_read_write   [  15% ] 10 VUs  0m45.8s/5m0s
+
+running (0m47.0s), 10/10 VUs, 39409 complete and 0 interrupted iterations
+mixed_read_write   [  16% ] 10 VUs  0m46.8s/5m0s
+
+running (0m48.0s), 10/10 VUs, 40276 complete and 0 interrupted iterations
+mixed_read_write   [  16% ] 10 VUs  0m47.8s/5m0s
+
+running (0m49.0s), 10/10 VUs, 41141 complete and 0 interrupted iterations
+mixed_read_write   [  16% ] 10 VUs  0m48.8s/5m0s
+
+running (0m50.0s), 10/10 VUs, 42005 complete and 0 interrupted iterations
+mixed_read_write   [  17% ] 10 VUs  0m49.8s/5m0s
+
+running (0m51.0s), 10/10 VUs, 42856 complete and 0 interrupted iterations
+mixed_read_write   [  17% ] 10 VUs  0m50.8s/5m0s
+
+running (0m52.0s), 10/10 VUs, 43701 complete and 0 interrupted iterations
+mixed_read_write   [  17% ] 10 VUs  0m51.8s/5m0s
+
+running (0m53.0s), 10/10 VUs, 44546 complete and 0 interrupted iterations
+mixed_read_write   [  18% ] 10 VUs  0m52.8s/5m0s
+
+running (0m54.0s), 10/10 VUs, 45372 complete and 0 interrupted iterations
+mixed_read_write   [  18% ] 10 VUs  0m53.8s/5m0s
+
+running (0m55.0s), 10/10 VUs, 46189 complete and 0 interrupted iterations
+mixed_read_write   [  18% ] 10 VUs  0m54.8s/5m0s
+
+running (0m56.0s), 10/10 VUs, 47001 complete and 0 interrupted iterations
+mixed_read_write   [  19% ] 10 VUs  0m55.8s/5m0s
+
+running (0m57.0s), 10/10 VUs, 47799 complete and 0 interrupted iterations
+mixed_read_write   [  19% ] 10 VUs  0m56.8s/5m0s
+
+running (0m58.0s), 10/10 VUs, 48592 complete and 0 interrupted iterations
+mixed_read_write   [  19% ] 10 VUs  0m57.8s/5m0s
+
+running (0m59.0s), 10/10 VUs, 49388 complete and 0 interrupted iterations
+mixed_read_write   [  20% ] 10 VUs  0m58.8s/5m0s
+
+running (1m00.0s), 10/10 VUs, 50171 complete and 0 interrupted iterations
+mixed_read_write   [  20% ] 10 VUs  0m59.8s/5m0s
+
+running (1m01.0s), 10/10 VUs, 50952 complete and 0 interrupted iterations
+mixed_read_write   [  20% ] 10 VUs  1m00.8s/5m0s
+
+running (1m02.0s), 10/10 VUs, 51713 complete and 0 interrupted iterations
+mixed_read_write   [  21% ] 10 VUs  1m01.8s/5m0s
+
+running (1m03.0s), 10/10 VUs, 52485 complete and 0 interrupted iterations
+mixed_read_write   [  21% ] 10 VUs  1m02.8s/5m0s
+
+running (1m04.0s), 10/10 VUs, 53259 complete and 0 interrupted iterations
+mixed_read_write   [  21% ] 10 VUs  1m03.8s/5m0s
+
+running (1m05.0s), 10/10 VUs, 54024 complete and 0 interrupted iterations
+mixed_read_write   [  22% ] 10 VUs  1m04.8s/5m0s
+
+running (1m06.0s), 10/10 VUs, 54782 complete and 0 interrupted iterations
+mixed_read_write   [  22% ] 10 VUs  1m05.8s/5m0s
+
+running (1m07.0s), 10/10 VUs, 55537 complete and 0 interrupted iterations
+mixed_read_write   [  22% ] 10 VUs  1m06.8s/5m0s
+
+running (1m08.0s), 10/10 VUs, 56292 complete and 0 interrupted iterations
+mixed_read_write   [  23% ] 10 VUs  1m07.8s/5m0s
+
+running (1m09.0s), 10/10 VUs, 57135 complete and 0 interrupted iterations
+mixed_read_write   [  23% ] 10 VUs  1m08.8s/5m0s
+
+running (1m10.0s), 10/10 VUs, 58120 complete and 0 interrupted iterations
+mixed_read_write   [  23% ] 10 VUs  1m09.8s/5m0s
+
+running (1m11.0s), 10/10 VUs, 59011 complete and 0 interrupted iterations
+mixed_read_write   [  24% ] 10 VUs  1m10.8s/5m0s
+
+running (1m12.0s), 10/10 VUs, 59795 complete and 0 interrupted iterations
+mixed_read_write   [  24% ] 10 VUs  1m11.8s/5m0s
+
+running (1m13.0s), 10/10 VUs, 60559 complete and 0 interrupted iterations
+mixed_read_write   [  24% ] 10 VUs  1m12.8s/5m0s
+
+running (1m14.0s), 10/10 VUs, 61309 complete and 0 interrupted iterations
+mixed_read_write   [  25% ] 10 VUs  1m13.8s/5m0s
+
+running (1m15.0s), 10/10 VUs, 62026 complete and 0 interrupted iterations
+mixed_read_write   [  25% ] 10 VUs  1m14.8s/5m0s
+
+running (1m16.0s), 10/10 VUs, 62748 complete and 0 interrupted iterations
+mixed_read_write   [  25% ] 10 VUs  1m15.8s/5m0s
+
+running (1m17.0s), 10/10 VUs, 63473 complete and 0 interrupted iterations
+mixed_read_write   [  26% ] 10 VUs  1m16.8s/5m0s
+
+running (1m18.0s), 10/10 VUs, 64198 complete and 0 interrupted iterations
+mixed_read_write   [  26% ] 10 VUs  1m17.8s/5m0s
+
+running (1m19.0s), 10/10 VUs, 64926 complete and 0 interrupted iterations
+mixed_read_write   [  26% ] 10 VUs  1m18.8s/5m0s
+
+running (1m20.0s), 10/10 VUs, 65663 complete and 0 interrupted iterations
+mixed_read_write   [  27% ] 10 VUs  1m19.8s/5m0s
+
+running (1m21.0s), 10/10 VUs, 66394 complete and 0 interrupted iterations
+mixed_read_write   [  27% ] 10 VUs  1m20.8s/5m0s
+
+running (1m22.0s), 10/10 VUs, 67131 complete and 0 interrupted iterations
+mixed_read_write   [  27% ] 10 VUs  1m21.8s/5m0s
+
+running (1m23.0s), 10/10 VUs, 67875 complete and 0 interrupted iterations
+mixed_read_write   [  28% ] 10 VUs  1m22.8s/5m0s
+
+running (1m24.0s), 10/10 VUs, 68607 complete and 0 interrupted iterations
+mixed_read_write   [  28% ] 10 VUs  1m23.8s/5m0s
+
+running (1m25.0s), 10/10 VUs, 69353 complete and 0 interrupted iterations
+mixed_read_write   [  28% ] 10 VUs  1m24.8s/5m0s
+
+running (1m26.0s), 10/10 VUs, 70092 complete and 0 interrupted iterations
+mixed_read_write   [  29% ] 10 VUs  1m25.8s/5m0s
+
+running (1m27.0s), 10/10 VUs, 70838 complete and 0 interrupted iterations
+mixed_read_write   [  29% ] 10 VUs  1m26.8s/5m0s
+
+running (1m28.0s), 10/10 VUs, 71582 complete and 0 interrupted iterations
+mixed_read_write   [  29% ] 10 VUs  1m27.8s/5m0s
+
+running (1m29.0s), 10/10 VUs, 72256 complete and 0 interrupted iterations
+mixed_read_write   [  30% ] 10 VUs  1m28.8s/5m0s
+
+running (1m30.0s), 10/10 VUs, 72790 complete and 0 interrupted iterations
+mixed_read_write   [  30% ] 10 VUs  1m29.8s/5m0s
+
+running (1m31.0s), 10/10 VUs, 72989 complete and 0 interrupted iterations
+mixed_read_write   [  30% ] 10 VUs  1m30.8s/5m0s
+
+running (1m32.0s), 10/10 VUs, 72989 complete and 0 interrupted iterations
+mixed_read_write   [  31% ] 10 VUs  1m31.8s/5m0s
+
+running (1m33.0s), 10/10 VUs, 72989 complete and 0 interrupted iterations
+mixed_read_write   [  31% ] 10 VUs  1m32.8s/5m0s
+
+running (1m34.0s), 10/10 VUs, 72989 complete and 0 interrupted iterations
+mixed_read_write   [  31% ] 10 VUs  1m33.8s/5m0s
+
+running (1m35.0s), 10/10 VUs, 72989 complete and 0 interrupted iterations
+mixed_read_write   [  32% ] 10 VUs  1m34.8s/5m0s
+time="2026-12-19T16:20:54Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/payments/transfer\": request timeout"
+time="2026-12-19T16:20:55Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/payments/transfer\": request timeout"
+
+running (1m36.0s), 10/10 VUs, 73243 complete and 0 interrupted iterations
+mixed_read_write   [  32% ] 10 VUs  1m35.8s/5m0s
+time="2026-12-19T16:20:56Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8080/api/v1/accounts/3f6dd639-5fd9-4231-8df6-025f6e6a68c6/balance\": request timeout"
+
+running (1m37.0s), 10/10 VUs, 73794 complete and 0 interrupted iterations
+mixed_read_write   [  32% ] 10 VUs  1m36.8s/5m0s
+time="2026-12-19T16:20:56Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8080/api/v1/accounts/3f6dd639-5fd9-4231-8df6-025f6e6a68c6/balance\": request timeout"
+time="2026-12-19T16:20:57Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8080/api/v1/accounts/3f6dd639-5fd9-4231-8df6-025f6e6a68c6/balance\": request timeout"
+time="2026-12-19T16:20:57Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8080/api/v1/accounts/3f6dd639-5fd9-4231-8df6-025f6e6a68c6/balance\": request timeout"
+
+running (1m38.0s), 10/10 VUs, 74619 complete and 0 interrupted iterations
+mixed_read_write   [  33% ] 10 VUs  1m37.8s/5m0s
+
+running (1m39.0s), 10/10 VUs, 75475 complete and 0 interrupted iterations
+mixed_read_write   [  33% ] 10 VUs  1m38.8s/5m0s
+time="2026-12-19T16:20:59Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8080/api/v1/accounts/3f6dd639-5fd9-4231-8df6-025f6e6a68c6/balance\": request timeout"
+time="2026-12-19T16:20:59Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8080/api/v1/accounts/3f6dd639-5fd9-4231-8df6-025f6e6a68c6/balance\": request timeout"
+time="2026-12-19T16:20:59Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/payments/transfer\": request timeout"
+
+running (1m40.0s), 10/10 VUs, 76323 complete and 0 interrupted iterations
+mixed_read_write   [  33% ] 10 VUs  1m39.8s/5m0s
+time="2026-12-19T16:21:00Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8080/api/v1/accounts/3f6dd639-5fd9-4231-8df6-025f6e6a68c6/balance\": request timeout"
+
+running (1m41.0s), 10/10 VUs, 77164 complete and 0 interrupted iterations
+mixed_read_write   [  34% ] 10 VUs  1m40.8s/5m0s
+
+running (1m42.0s), 10/10 VUs, 77986 complete and 0 interrupted iterations
+mixed_read_write   [  34% ] 10 VUs  1m41.8s/5m0s
+
+running (1m43.0s), 10/10 VUs, 78824 complete and 0 interrupted iterations
+mixed_read_write   [  34% ] 10 VUs  1m42.8s/5m0s
+
+running (1m44.0s), 10/10 VUs, 79650 complete and 0 interrupted iterations
+mixed_read_write   [  35% ] 10 VUs  1m43.8s/5m0s
+
+running (1m45.0s), 10/10 VUs, 80472 complete and 0 interrupted iterations
+mixed_read_write   [  35% ] 10 VUs  1m44.8s/5m0s
+
+running (1m46.0s), 10/10 VUs, 81294 complete and 0 interrupted iterations
+mixed_read_write   [  35% ] 10 VUs  1m45.8s/5m0s
+
+running (1m47.0s), 10/10 VUs, 82107 complete and 0 interrupted iterations
+mixed_read_write   [  36% ] 10 VUs  1m46.8s/5m0s
+
+running (1m48.0s), 10/10 VUs, 82911 complete and 0 interrupted iterations
+mixed_read_write   [  36% ] 10 VUs  1m47.8s/5m0s
+
+running (1m49.0s), 10/10 VUs, 83722 complete and 0 interrupted iterations
+mixed_read_write   [  36% ] 10 VUs  1m48.8s/5m0s
+
+running (1m50.0s), 10/10 VUs, 84536 complete and 0 interrupted iterations
+mixed_read_write   [  37% ] 10 VUs  1m49.8s/5m0s
+
+running (1m51.0s), 10/10 VUs, 85342 complete and 0 interrupted iterations
+mixed_read_write   [  37% ] 10 VUs  1m50.8s/5m0s
+
+running (1m52.0s), 10/10 VUs, 86155 complete and 0 interrupted iterations
+mixed_read_write   [  37% ] 10 VUs  1m51.8s/5m0s
+
+running (1m53.0s), 10/10 VUs, 86961 complete and 0 interrupted iterations
+mixed_read_write   [  38% ] 10 VUs  1m52.8s/5m0s
+
+running (1m54.0s), 10/10 VUs, 87766 complete and 0 interrupted iterations
+mixed_read_write   [  38% ] 10 VUs  1m53.8s/5m0s
+
+running (1m55.0s), 10/10 VUs, 88559 complete and 0 interrupted iterations
+mixed_read_write   [  38% ] 10 VUs  1m54.8s/5m0s
+
+running (1m56.0s), 10/10 VUs, 89350 complete and 0 interrupted iterations
+mixed_read_write   [  39% ] 10 VUs  1m55.8s/5m0s
+
+running (1m57.0s), 10/10 VUs, 90155 complete and 0 interrupted iterations
+mixed_read_write   [  39% ] 10 VUs  1m56.8s/5m0s
+
+running (1m58.0s), 10/10 VUs, 90946 complete and 0 interrupted iterations
+mixed_read_write   [  39% ] 10 VUs  1m57.8s/5m0s
+
+running (1m59.0s), 10/10 VUs, 91735 complete and 0 interrupted iterations
+mixed_read_write   [  40% ] 10 VUs  1m58.8s/5m0s
+
+running (2m00.0s), 10/10 VUs, 92532 complete and 0 interrupted iterations
+mixed_read_write   [  40% ] 10 VUs  1m59.8s/5m0s
+
+running (2m01.0s), 10/10 VUs, 93320 complete and 0 interrupted iterations
+mixed_read_write   [  40% ] 10 VUs  2m00.8s/5m0s
+
+running (2m02.0s), 10/10 VUs, 94111 complete and 0 interrupted iterations
+mixed_read_write   [  41% ] 10 VUs  2m01.8s/5m0s
+
+running (2m03.0s), 10/10 VUs, 94897 complete and 0 interrupted iterations
+mixed_read_write   [  41% ] 10 VUs  2m02.8s/5m0s
+
+running (2m04.0s), 10/10 VUs, 95682 complete and 0 interrupted iterations
+mixed_read_write   [  41% ] 10 VUs  2m03.8s/5m0s
+
+running (2m05.0s), 10/10 VUs, 96477 complete and 0 interrupted iterations
+mixed_read_write   [  42% ] 10 VUs  2m04.8s/5m0s
+
+running (2m06.0s), 10/10 VUs, 97254 complete and 0 interrupted iterations
+mixed_read_write   [  42% ] 10 VUs  2m05.8s/5m0s
+
+running (2m07.0s), 10/10 VUs, 98033 complete and 0 interrupted iterations
+mixed_read_write   [  42% ] 10 VUs  2m06.8s/5m0s
+
+running (2m08.0s), 10/10 VUs, 98813 complete and 0 interrupted iterations
+mixed_read_write   [  43% ] 10 VUs  2m07.8s/5m0s
+
+running (2m09.0s), 10/10 VUs, 99650 complete and 0 interrupted iterations
+mixed_read_write   [  43% ] 10 VUs  2m08.8s/5m0s
+
+running (2m10.0s), 10/10 VUs, 100676 complete and 0 interrupted iterations
+mixed_read_write   [  43% ] 10 VUs  2m09.8s/5m0s
+
+running (2m11.0s), 10/10 VUs, 101636 complete and 0 interrupted iterations
+mixed_read_write   [  44% ] 10 VUs  2m10.8s/5m0s
+
+running (2m12.0s), 10/10 VUs, 102453 complete and 0 interrupted iterations
+mixed_read_write   [  44% ] 10 VUs  2m11.8s/5m0s
+
+running (2m13.0s), 10/10 VUs, 103219 complete and 0 interrupted iterations
+mixed_read_write   [  44% ] 10 VUs  2m12.8s/5m0s
+
+running (2m14.0s), 10/10 VUs, 103957 complete and 0 interrupted iterations
+mixed_read_write   [  45% ] 10 VUs  2m13.8s/5m0s
+
+running (2m15.0s), 10/10 VUs, 104727 complete and 0 interrupted iterations
+mixed_read_write   [  45% ] 10 VUs  2m14.8s/5m0s
+
+running (2m16.0s), 10/10 VUs, 105479 complete and 0 interrupted iterations
+mixed_read_write   [  45% ] 10 VUs  2m15.8s/5m0s
+
+running (2m17.0s), 10/10 VUs, 106253 complete and 0 interrupted iterations
+mixed_read_write   [  46% ] 10 VUs  2m16.8s/5m0s
+
+running (2m18.0s), 10/10 VUs, 107022 complete and 0 interrupted iterations
+mixed_read_write   [  46% ] 10 VUs  2m17.8s/5m0s
+
+running (2m19.0s), 10/10 VUs, 107797 complete and 0 interrupted iterations
+mixed_read_write   [  46% ] 10 VUs  2m18.8s/5m0s
+
+running (2m20.0s), 10/10 VUs, 108576 complete and 0 interrupted iterations
+mixed_read_write   [  47% ] 10 VUs  2m19.8s/5m0s
+
+running (2m21.0s), 10/10 VUs, 109353 complete and 0 interrupted iterations
+mixed_read_write   [  47% ] 10 VUs  2m20.8s/5m0s
+
+running (2m22.0s), 10/10 VUs, 110128 complete and 0 interrupted iterations
+mixed_read_write   [  47% ] 10 VUs  2m21.8s/5m0s
+
+running (2m23.0s), 10/10 VUs, 110906 complete and 0 interrupted iterations
+mixed_read_write   [  48% ] 10 VUs  2m22.8s/5m0s
+
+running (2m24.0s), 10/10 VUs, 111678 complete and 0 interrupted iterations
+mixed_read_write   [  48% ] 10 VUs  2m23.8s/5m0s
+
+running (2m25.0s), 10/10 VUs, 112447 complete and 0 interrupted iterations
+mixed_read_write   [  48% ] 10 VUs  2m24.8s/5m0s
+
+running (2m26.0s), 10/10 VUs, 113217 complete and 0 interrupted iterations
+mixed_read_write   [  49% ] 10 VUs  2m25.8s/5m0s
+
+running (2m27.0s), 10/10 VUs, 113987 complete and 0 interrupted iterations
+mixed_read_write   [  49% ] 10 VUs  2m26.8s/5m0s
+
+running (2m28.0s), 10/10 VUs, 114757 complete and 0 interrupted iterations
+mixed_read_write   [  49% ] 10 VUs  2m27.8s/5m0s
+
+running (2m29.0s), 10/10 VUs, 115516 complete and 0 interrupted iterations
+mixed_read_write   [  50% ] 10 VUs  2m28.8s/5m0s
+
+running (2m30.0s), 10/10 VUs, 116273 complete and 0 interrupted iterations
+mixed_read_write   [  50% ] 10 VUs  2m29.8s/5m0s
+
+running (2m31.0s), 10/10 VUs, 117040 complete and 0 interrupted iterations
+mixed_read_write   [  50% ] 10 VUs  2m30.8s/5m0s
+
+running (2m32.0s), 10/10 VUs, 117791 complete and 0 interrupted iterations
+mixed_read_write   [  51% ] 10 VUs  2m31.8s/5m0s
+
+running (2m33.0s), 10/10 VUs, 118545 complete and 0 interrupted iterations
+mixed_read_write   [  51% ] 10 VUs  2m32.8s/5m0s
+
+running (2m34.0s), 10/10 VUs, 119279 complete and 0 interrupted iterations
+mixed_read_write   [  51% ] 10 VUs  2m33.8s/5m0s
+
+running (2m35.0s), 10/10 VUs, 120007 complete and 0 interrupted iterations
+mixed_read_write   [  52% ] 10 VUs  2m34.8s/5m0s
+
+running (2m36.0s), 10/10 VUs, 120739 complete and 0 interrupted iterations
+mixed_read_write   [  52% ] 10 VUs  2m35.8s/5m0s
+
+running (2m37.0s), 10/10 VUs, 121466 complete and 0 interrupted iterations
+mixed_read_write   [  52% ] 10 VUs  2m36.8s/5m0s
+
+running (2m38.0s), 10/10 VUs, 122197 complete and 0 interrupted iterations
+mixed_read_write   [  53% ] 10 VUs  2m37.8s/5m0s
+
+running (2m39.0s), 10/10 VUs, 122924 complete and 0 interrupted iterations
+mixed_read_write   [  53% ] 10 VUs  2m38.8s/5m0s
+
+running (2m40.0s), 10/10 VUs, 123642 complete and 0 interrupted iterations
+mixed_read_write   [  53% ] 10 VUs  2m39.8s/5m0s
+
+running (2m41.0s), 10/10 VUs, 124365 complete and 0 interrupted iterations
+mixed_read_write   [  54% ] 10 VUs  2m40.8s/5m0s
+
+running (2m42.0s), 10/10 VUs, 125086 complete and 0 interrupted iterations
+mixed_read_write   [  54% ] 10 VUs  2m41.8s/5m0s
+
+running (2m43.0s), 10/10 VUs, 125823 complete and 0 interrupted iterations
+mixed_read_write   [  54% ] 10 VUs  2m42.8s/5m0s
+
+running (2m44.0s), 10/10 VUs, 126552 complete and 0 interrupted iterations
+mixed_read_write   [  55% ] 10 VUs  2m43.8s/5m0s
+
+running (2m45.0s), 10/10 VUs, 127282 complete and 0 interrupted iterations
+mixed_read_write   [  55% ] 10 VUs  2m44.8s/5m0s
+
+running (2m46.0s), 10/10 VUs, 128013 complete and 0 interrupted iterations
+mixed_read_write   [  55% ] 10 VUs  2m45.8s/5m0s
+
+running (2m47.0s), 10/10 VUs, 128737 complete and 0 interrupted iterations
+mixed_read_write   [  56% ] 10 VUs  2m46.8s/5m0s
+
+running (2m48.0s), 10/10 VUs, 129459 complete and 0 interrupted iterations
+mixed_read_write   [  56% ] 10 VUs  2m47.8s/5m0s
+
+running (2m49.0s), 10/10 VUs, 130174 complete and 0 interrupted iterations
+mixed_read_write   [  56% ] 10 VUs  2m48.8s/5m0s
+
+running (2m50.0s), 10/10 VUs, 130909 complete and 0 interrupted iterations
+mixed_read_write   [  57% ] 10 VUs  2m49.8s/5m0s
+
+running (2m51.0s), 10/10 VUs, 131634 complete and 0 interrupted iterations
+mixed_read_write   [  57% ] 10 VUs  2m50.8s/5m0s
+
+running (2m52.0s), 10/10 VUs, 132360 complete and 0 interrupted iterations
+mixed_read_write   [  57% ] 10 VUs  2m51.8s/5m0s
+
+running (2m53.0s), 10/10 VUs, 133095 complete and 0 interrupted iterations
+mixed_read_write   [  58% ] 10 VUs  2m52.8s/5m0s
+
+running (2m54.0s), 10/10 VUs, 133815 complete and 0 interrupted iterations
+mixed_read_write   [  58% ] 10 VUs  2m53.8s/5m0s
+
+running (2m55.0s), 10/10 VUs, 134546 complete and 0 interrupted iterations
+mixed_read_write   [  58% ] 10 VUs  2m54.8s/5m0s
+
+running (2m56.0s), 10/10 VUs, 135276 complete and 0 interrupted iterations
+mixed_read_write   [  59% ] 10 VUs  2m55.8s/5m0s
+
+running (2m57.0s), 10/10 VUs, 136001 complete and 0 interrupted iterations
+mixed_read_write   [  59% ] 10 VUs  2m56.8s/5m0s
+
+running (2m58.0s), 10/10 VUs, 136715 complete and 0 interrupted iterations
+mixed_read_write   [  59% ] 10 VUs  2m57.8s/5m0s
+
+running (2m59.0s), 10/10 VUs, 137441 complete and 0 interrupted iterations
+mixed_read_write   [  60% ] 10 VUs  2m58.8s/5m0s
+
+running (3m00.0s), 10/10 VUs, 138172 complete and 0 interrupted iterations
+mixed_read_write   [  60% ] 10 VUs  2m59.8s/5m0s
+
+running (3m01.0s), 10/10 VUs, 138904 complete and 0 interrupted iterations
+mixed_read_write   [  60% ] 10 VUs  3m00.8s/5m0s
+
+running (3m02.0s), 10/10 VUs, 139626 complete and 0 interrupted iterations
+mixed_read_write   [  61% ] 10 VUs  3m01.8s/5m0s
+
+running (3m03.0s), 10/10 VUs, 140358 complete and 0 interrupted iterations
+mixed_read_write   [  61% ] 10 VUs  3m02.8s/5m0s
+
+running (3m04.0s), 10/10 VUs, 141082 complete and 0 interrupted iterations
+mixed_read_write   [  61% ] 10 VUs  3m03.8s/5m0s
+
+running (3m05.0s), 10/10 VUs, 141804 complete and 0 interrupted iterations
+mixed_read_write   [  62% ] 10 VUs  3m04.8s/5m0s
+
+running (3m06.0s), 10/10 VUs, 142537 complete and 0 interrupted iterations
+mixed_read_write   [  62% ] 10 VUs  3m05.8s/5m0s
+
+running (3m07.0s), 10/10 VUs, 143270 complete and 0 interrupted iterations
+mixed_read_write   [  62% ] 10 VUs  3m06.8s/5m0s
+
+running (3m08.0s), 10/10 VUs, 143997 complete and 0 interrupted iterations
+mixed_read_write   [  63% ] 10 VUs  3m07.8s/5m0s
+
+running (3m09.0s), 10/10 VUs, 144757 complete and 0 interrupted iterations
+mixed_read_write   [  63% ] 10 VUs  3m08.8s/5m0s
+
+running (3m10.0s), 10/10 VUs, 145742 complete and 0 interrupted iterations
+mixed_read_write   [  63% ] 10 VUs  3m09.8s/5m0s
+
+running (3m11.0s), 10/10 VUs, 146706 complete and 0 interrupted iterations
+mixed_read_write   [  64% ] 10 VUs  3m10.8s/5m0s
+
+running (3m12.0s), 10/10 VUs, 147523 complete and 0 interrupted iterations
+mixed_read_write   [  64% ] 10 VUs  3m11.8s/5m0s
+
+running (3m13.0s), 10/10 VUs, 148254 complete and 0 interrupted iterations
+mixed_read_write   [  64% ] 10 VUs  3m12.8s/5m0s
+
+running (3m14.0s), 10/10 VUs, 148963 complete and 0 interrupted iterations
+mixed_read_write   [  65% ] 10 VUs  3m13.8s/5m0s
+
+running (3m15.0s), 10/10 VUs, 149681 complete and 0 interrupted iterations
+mixed_read_write   [  65% ] 10 VUs  3m14.8s/5m0s
+
+running (3m16.0s), 10/10 VUs, 150405 complete and 0 interrupted iterations
+mixed_read_write   [  65% ] 10 VUs  3m15.8s/5m0s
+
+running (3m17.0s), 10/10 VUs, 151121 complete and 0 interrupted iterations
+mixed_read_write   [  66% ] 10 VUs  3m16.8s/5m0s
+
+running (3m18.0s), 10/10 VUs, 151822 complete and 0 interrupted iterations
+mixed_read_write   [  66% ] 10 VUs  3m17.8s/5m0s
+
+running (3m19.0s), 10/10 VUs, 152542 complete and 0 interrupted iterations
+mixed_read_write   [  66% ] 10 VUs  3m18.8s/5m0s
+
+running (3m20.0s), 10/10 VUs, 153262 complete and 0 interrupted iterations
+mixed_read_write   [  67% ] 10 VUs  3m19.8s/5m0s
+
+running (3m21.0s), 10/10 VUs, 153994 complete and 0 interrupted iterations
+mixed_read_write   [  67% ] 10 VUs  3m20.8s/5m0s
+
+running (3m22.0s), 10/10 VUs, 154720 complete and 0 interrupted iterations
+mixed_read_write   [  67% ] 10 VUs  3m21.8s/5m0s
+
+running (3m23.0s), 10/10 VUs, 155452 complete and 0 interrupted iterations
+mixed_read_write   [  68% ] 10 VUs  3m22.8s/5m0s
+
+running (3m24.0s), 10/10 VUs, 156177 complete and 0 interrupted iterations
+mixed_read_write   [  68% ] 10 VUs  3m23.8s/5m0s
+
+running (3m25.0s), 10/10 VUs, 156909 complete and 0 interrupted iterations
+mixed_read_write   [  68% ] 10 VUs  3m24.8s/5m0s
+
+running (3m26.0s), 10/10 VUs, 157641 complete and 0 interrupted iterations
+mixed_read_write   [  69% ] 10 VUs  3m25.8s/5m0s
+
+running (3m27.0s), 10/10 VUs, 158373 complete and 0 interrupted iterations
+mixed_read_write   [  69% ] 10 VUs  3m26.8s/5m0s
+
+running (3m28.0s), 10/10 VUs, 159096 complete and 0 interrupted iterations
+mixed_read_write   [  69% ] 10 VUs  3m27.8s/5m0s
+
+running (3m29.0s), 10/10 VUs, 159827 complete and 0 interrupted iterations
+mixed_read_write   [  70% ] 10 VUs  3m28.8s/5m0s
+
+running (3m30.0s), 10/10 VUs, 160545 complete and 0 interrupted iterations
+mixed_read_write   [  70% ] 10 VUs  3m29.8s/5m0s
+
+running (3m31.0s), 10/10 VUs, 161280 complete and 0 interrupted iterations
+mixed_read_write   [  70% ] 10 VUs  3m30.8s/5m0s
+
+running (3m32.0s), 10/10 VUs, 162001 complete and 0 interrupted iterations
+mixed_read_write   [  71% ] 10 VUs  3m31.8s/5m0s
+
+running (3m33.0s), 10/10 VUs, 162733 complete and 0 interrupted iterations
+mixed_read_write   [  71% ] 10 VUs  3m32.8s/5m0s
+
+running (3m34.0s), 10/10 VUs, 163460 complete and 0 interrupted iterations
+mixed_read_write   [  71% ] 10 VUs  3m33.8s/5m0s
+
+running (3m35.0s), 10/10 VUs, 164156 complete and 0 interrupted iterations
+mixed_read_write   [  72% ] 10 VUs  3m34.8s/5m0s
+
+running (3m36.0s), 10/10 VUs, 164889 complete and 0 interrupted iterations
+mixed_read_write   [  72% ] 10 VUs  3m35.8s/5m0s
+
+running (3m37.0s), 10/10 VUs, 165619 complete and 0 interrupted iterations
+mixed_read_write   [  72% ] 10 VUs  3m36.8s/5m0s
+
+running (3m38.0s), 10/10 VUs, 166340 complete and 0 interrupted iterations
+mixed_read_write   [  73% ] 10 VUs  3m37.8s/5m0s
+
+running (3m39.0s), 10/10 VUs, 167063 complete and 0 interrupted iterations
+mixed_read_write   [  73% ] 10 VUs  3m38.8s/5m0s
+
+running (3m40.0s), 10/10 VUs, 167779 complete and 0 interrupted iterations
+mixed_read_write   [  73% ] 10 VUs  3m39.8s/5m0s
+
+running (3m41.0s), 10/10 VUs, 168510 complete and 0 interrupted iterations
+mixed_read_write   [  74% ] 10 VUs  3m40.8s/5m0s
+
+running (3m42.0s), 10/10 VUs, 169236 complete and 0 interrupted iterations
+mixed_read_write   [  74% ] 10 VUs  3m41.8s/5m0s
+
+running (3m43.0s), 10/10 VUs, 169961 complete and 0 interrupted iterations
+mixed_read_write   [  74% ] 10 VUs  3m42.8s/5m0s
+
+running (3m44.0s), 10/10 VUs, 170690 complete and 0 interrupted iterations
+mixed_read_write   [  75% ] 10 VUs  3m43.8s/5m0s
+time="2026-12-19T16:23:03Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/payments/transfer\": request timeout"
+time="2026-12-19T16:23:04Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8080/api/v1/accounts/3f6dd639-5fd9-4231-8df6-025f6e6a68c6/balance\": request timeout"
+time="2026-12-19T16:23:04Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/payments/transfer\": dial: i/o timeout"
+
+running (3m45.0s), 10/10 VUs, 171412 complete and 0 interrupted iterations
+mixed_read_write   [  75% ] 10 VUs  3m44.8s/5m0s
+
+running (3m46.0s), 10/10 VUs, 172141 complete and 0 interrupted iterations
+mixed_read_write   [  75% ] 10 VUs  3m45.8s/5m0s
+
+running (3m47.0s), 10/10 VUs, 172867 complete and 0 interrupted iterations
+mixed_read_write   [  76% ] 10 VUs  3m46.8s/5m0s
+
+running (3m48.0s), 10/10 VUs, 173579 complete and 0 interrupted iterations
+mixed_read_write   [  76% ] 10 VUs  3m47.8s/5m0s
+
+running (3m49.0s), 10/10 VUs, 174302 complete and 0 interrupted iterations
+mixed_read_write   [  76% ] 10 VUs  3m48.8s/5m0s
+
+running (3m50.0s), 10/10 VUs, 175016 complete and 0 interrupted iterations
+mixed_read_write   [  77% ] 10 VUs  3m49.8s/5m0s
+
+running (3m51.0s), 10/10 VUs, 175733 complete and 0 interrupted iterations
+mixed_read_write   [  77% ] 10 VUs  3m50.8s/5m0s
+
+running (3m52.0s), 10/10 VUs, 176450 complete and 0 interrupted iterations
+mixed_read_write   [  77% ] 10 VUs  3m51.8s/5m0s
+
+running (3m53.0s), 10/10 VUs, 177170 complete and 0 interrupted iterations
+mixed_read_write   [  78% ] 10 VUs  3m52.8s/5m0s
+
+running (3m54.0s), 10/10 VUs, 177886 complete and 0 interrupted iterations
+mixed_read_write   [  78% ] 10 VUs  3m53.8s/5m0s
+
+running (3m55.0s), 10/10 VUs, 178592 complete and 0 interrupted iterations
+mixed_read_write   [  78% ] 10 VUs  3m54.8s/5m0s
+
+running (3m56.0s), 10/10 VUs, 179295 complete and 0 interrupted iterations
+mixed_read_write   [  79% ] 10 VUs  3m55.8s/5m0s
+
+running (3m57.0s), 10/10 VUs, 180000 complete and 0 interrupted iterations
+mixed_read_write   [  79% ] 10 VUs  3m56.8s/5m0s
+
+running (3m58.0s), 10/10 VUs, 180701 complete and 0 interrupted iterations
+mixed_read_write   [  79% ] 10 VUs  3m57.8s/5m0s
+
+running (3m59.0s), 10/10 VUs, 181407 complete and 0 interrupted iterations
+mixed_read_write   [  80% ] 10 VUs  3m58.8s/5m0s
+
+running (4m00.0s), 10/10 VUs, 182110 complete and 0 interrupted iterations
+mixed_read_write   [  80% ] 10 VUs  3m59.8s/5m0s
+
+running (4m01.0s), 10/10 VUs, 182813 complete and 0 interrupted iterations
+mixed_read_write   [  80% ] 10 VUs  4m00.8s/5m0s
+
+running (4m02.0s), 10/10 VUs, 183516 complete and 0 interrupted iterations
+mixed_read_write   [  81% ] 10 VUs  4m01.8s/5m0s
+
+running (4m03.0s), 10/10 VUs, 184221 complete and 0 interrupted iterations
+mixed_read_write   [  81% ] 10 VUs  4m02.8s/5m0s
+
+running (4m04.0s), 10/10 VUs, 184923 complete and 0 interrupted iterations
+mixed_read_write   [  81% ] 10 VUs  4m03.8s/5m0s
+
+running (4m05.0s), 10/10 VUs, 185628 complete and 0 interrupted iterations
+mixed_read_write   [  82% ] 10 VUs  4m04.8s/5m0s
+
+running (4m06.0s), 10/10 VUs, 186295 complete and 0 interrupted iterations
+mixed_read_write   [  82% ] 10 VUs  4m05.8s/5m0s
+
+running (4m07.0s), 10/10 VUs, 186995 complete and 0 interrupted iterations
+mixed_read_write   [  82% ] 10 VUs  4m06.8s/5m0s
+
+running (4m08.0s), 10/10 VUs, 187682 complete and 0 interrupted iterations
+mixed_read_write   [  83% ] 10 VUs  4m07.8s/5m0s
+
+running (4m09.0s), 10/10 VUs, 188372 complete and 0 interrupted iterations
+mixed_read_write   [  83% ] 10 VUs  4m08.8s/5m0s
+
+running (4m10.0s), 10/10 VUs, 189244 complete and 0 interrupted iterations
+mixed_read_write   [  83% ] 10 VUs  4m09.8s/5m0s
+
+running (4m11.0s), 10/10 VUs, 190194 complete and 0 interrupted iterations
+mixed_read_write   [  84% ] 10 VUs  4m10.8s/5m0s
+
+running (4m12.0s), 10/10 VUs, 191024 complete and 0 interrupted iterations
+mixed_read_write   [  84% ] 10 VUs  4m11.8s/5m0s
+
+running (4m13.0s), 10/10 VUs, 191738 complete and 0 interrupted iterations
+mixed_read_write   [  84% ] 10 VUs  4m12.8s/5m0s
+
+running (4m14.0s), 10/10 VUs, 192432 complete and 0 interrupted iterations
+mixed_read_write   [  85% ] 10 VUs  4m13.8s/5m0s
+
+running (4m15.0s), 10/10 VUs, 193132 complete and 0 interrupted iterations
+mixed_read_write   [  85% ] 10 VUs  4m14.8s/5m0s
+
+running (4m16.0s), 10/10 VUs, 193819 complete and 0 interrupted iterations
+mixed_read_write   [  85% ] 10 VUs  4m15.8s/5m0s
+
+running (4m17.0s), 10/10 VUs, 194511 complete and 0 interrupted iterations
+mixed_read_write   [  86% ] 10 VUs  4m16.8s/5m0s
+
+running (4m18.0s), 10/10 VUs, 195178 complete and 0 interrupted iterations
+mixed_read_write   [  86% ] 10 VUs  4m17.8s/5m0s
+
+running (4m19.0s), 10/10 VUs, 195853 complete and 0 interrupted iterations
+mixed_read_write   [  86% ] 10 VUs  4m18.8s/5m0s
+
+running (4m20.0s), 10/10 VUs, 196542 complete and 0 interrupted iterations
+mixed_read_write   [  87% ] 10 VUs  4m19.8s/5m0s
+
+running (4m21.0s), 10/10 VUs, 197213 complete and 0 interrupted iterations
+mixed_read_write   [  87% ] 10 VUs  4m20.8s/5m0s
+
+running (4m22.0s), 10/10 VUs, 197901 complete and 0 interrupted iterations
+mixed_read_write   [  87% ] 10 VUs  4m21.8s/5m0s
+
+running (4m23.0s), 10/10 VUs, 198588 complete and 0 interrupted iterations
+mixed_read_write   [  88% ] 10 VUs  4m22.8s/5m0s
+
+running (4m24.0s), 10/10 VUs, 199277 complete and 0 interrupted iterations
+mixed_read_write   [  88% ] 10 VUs  4m23.8s/5m0s
+
+running (4m25.0s), 10/10 VUs, 199916 complete and 0 interrupted iterations
+mixed_read_write   [  88% ] 10 VUs  4m24.8s/5m0s
+
+running (4m26.0s), 10/10 VUs, 200549 complete and 0 interrupted iterations
+mixed_read_write   [  89% ] 10 VUs  4m25.8s/5m0s
+
+running (4m27.0s), 10/10 VUs, 201180 complete and 0 interrupted iterations
+mixed_read_write   [  89% ] 10 VUs  4m26.8s/5m0s
+
+running (4m28.0s), 10/10 VUs, 201783 complete and 0 interrupted iterations
+mixed_read_write   [  89% ] 10 VUs  4m27.8s/5m0s
+
+running (4m29.0s), 10/10 VUs, 202410 complete and 0 interrupted iterations
+mixed_read_write   [  90% ] 10 VUs  4m28.8s/5m0s
+
+running (4m30.0s), 10/10 VUs, 203036 complete and 0 interrupted iterations
+mixed_read_write   [  90% ] 10 VUs  4m29.8s/5m0s
+
+running (4m31.0s), 10/10 VUs, 203666 complete and 0 interrupted iterations
+mixed_read_write   [  90% ] 10 VUs  4m30.8s/5m0s
+time="2026-12-19T16:23:51Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/payments/transfer\": request timeout"
+
+running (4m32.0s), 10/10 VUs, 204293 complete and 0 interrupted iterations
+mixed_read_write   [  91% ] 10 VUs  4m31.8s/5m0s
+time="2026-12-19T16:23:52Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/payments/transfer\": request timeout"
+
+running (4m33.0s), 10/10 VUs, 204960 complete and 0 interrupted iterations
+mixed_read_write   [  91% ] 10 VUs  4m32.8s/5m0s
+time="2026-12-19T16:23:52Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8080/api/v1/accounts/3f6dd639-5fd9-4231-8df6-025f6e6a68c6/balance\": request timeout"
+time="2026-12-19T16:23:53Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/payments/transfer\": dial: i/o timeout"
+
+running (4m34.0s), 10/10 VUs, 205641 complete and 0 interrupted iterations
+mixed_read_write   [  91% ] 10 VUs  4m33.8s/5m0s
+time="2026-12-19T16:23:53Z" level=warning msg="Request Failed" error="Get \"http://host.docker.internal:8080/api/v1/accounts/3f6dd639-5fd9-4231-8df6-025f6e6a68c6/balance\": request timeout"
+time="2026-12-19T16:23:53Z" level=warning msg="Request Failed" error="Post \"http://host.docker.internal:8080/api/v1/payments/transfer\": request timeout"
+
+running (4m35.0s), 10/10 VUs, 206320 complete and 0 interrupted iterations
+mixed_read_write   [  92% ] 10 VUs  4m34.8s/5m0s
+
+running (4m36.0s), 10/10 VUs, 206999 complete and 0 interrupted iterations
+mixed_read_write   [  92% ] 10 VUs  4m35.8s/5m0s
+
+running (4m37.0s), 10/10 VUs, 207643 complete and 0 interrupted iterations
+mixed_read_write   [  92% ] 10 VUs  4m36.8s/5m0s
+
+running (4m38.0s), 10/10 VUs, 208303 complete and 0 interrupted iterations
+mixed_read_write   [  93% ] 10 VUs  4m37.8s/5m0s
+
+running (4m39.0s), 10/10 VUs, 208965 complete and 0 interrupted iterations
+mixed_read_write   [  93% ] 10 VUs  4m38.8s/5m0s
+
+running (4m40.0s), 10/10 VUs, 209634 complete and 0 interrupted iterations
+mixed_read_write   [  93% ] 10 VUs  4m39.8s/5m0s
+
+running (4m41.0s), 10/10 VUs, 210311 complete and 0 interrupted iterations
+mixed_read_write   [  94% ] 10 VUs  4m40.8s/5m0s
+
+running (4m42.0s), 10/10 VUs, 210987 complete and 0 interrupted iterations
+mixed_read_write   [  94% ] 10 VUs  4m41.8s/5m0s
+
+running (4m43.0s), 10/10 VUs, 211655 complete and 0 interrupted iterations
+mixed_read_write   [  94% ] 10 VUs  4m42.8s/5m0s
+
+running (4m44.0s), 10/10 VUs, 212328 complete and 0 interrupted iterations
+mixed_read_write   [  95% ] 10 VUs  4m43.8s/5m0s
+
+running (4m45.0s), 10/10 VUs, 212997 complete and 0 interrupted iterations
+mixed_read_write   [  95% ] 10 VUs  4m44.8s/5m0s
+
+running (4m46.0s), 10/10 VUs, 213664 complete and 0 interrupted iterations
+mixed_read_write   [  95% ] 10 VUs  4m45.8s/5m0s
+
+running (4m47.0s), 10/10 VUs, 214334 complete and 0 interrupted iterations
+mixed_read_write   [  96% ] 10 VUs  4m46.8s/5m0s
+
+running (4m48.0s), 10/10 VUs, 214996 complete and 0 interrupted iterations
+mixed_read_write   [  96% ] 10 VUs  4m47.8s/5m0s
+
+running (4m49.0s), 10/10 VUs, 215660 complete and 0 interrupted iterations
+mixed_read_write   [  96% ] 10 VUs  4m48.8s/5m0s
+
+running (4m50.0s), 10/10 VUs, 216290 complete and 0 interrupted iterations
+mixed_read_write   [  97% ] 10 VUs  4m49.8s/5m0s
+
+running (4m51.0s), 10/10 VUs, 216960 complete and 0 interrupted iterations
+mixed_read_write   [  97% ] 10 VUs  4m50.8s/5m0s
+
+running (4m52.0s), 10/10 VUs, 217627 complete and 0 interrupted iterations
+mixed_read_write   [  97% ] 10 VUs  4m51.8s/5m0s
+
+running (4m53.0s), 10/10 VUs, 218295 complete and 0 interrupted iterations
+mixed_read_write   [  98% ] 10 VUs  4m52.8s/5m0s
+
+running (4m54.0s), 10/10 VUs, 218961 complete and 0 interrupted iterations
+mixed_read_write   [  98% ] 10 VUs  4m53.8s/5m0s
+
+running (4m55.0s), 10/10 VUs, 219609 complete and 0 interrupted iterations
+mixed_read_write   [  98% ] 10 VUs  4m54.8s/5m0s
+
+running (4m56.0s), 10/10 VUs, 220272 complete and 0 interrupted iterations
+mixed_read_write   [  99% ] 10 VUs  4m55.8s/5m0s
+
+running (4m57.0s), 10/10 VUs, 220938 complete and 0 interrupted iterations
+mixed_read_write   [  99% ] 10 VUs  4m56.8s/5m0s
+
+running (4m58.0s), 10/10 VUs, 221592 complete and 0 interrupted iterations
+mixed_read_write   [  99% ] 10 VUs  4m57.8s/5m0s
+
+running (4m59.0s), 10/10 VUs, 222254 complete and 0 interrupted iterations
+mixed_read_write   [ 100% ] 10 VUs  4m58.8s/5m0s
+
+running (5m00.0s), 10/10 VUs, 222911 complete and 0 interrupted iterations
+mixed_read_write   [ 100% ] 10 VUs  4m59.8s/5m0s
+
+     ✗ balance 200
+      ↳  99% — ✓ 74341 / ✗ 10
+     ✗ mixed transfer 201
+      ↳  99% — ✓ 148686 / ✗ 11
+
+     █ setup
+
+     checks.........................: 99.99% ✓ 223027     ✗ 21    
+     data_received..................: 128 MB 426 kB/s
+     data_sent......................: 150 MB 500 kB/s
+     http_req_blocked...............: avg=8µs     min=0s       med=625ns   max=3.08ms p(90)=1.5µs   p(95)=1.75µs  p(99)=461.85µs
+     http_req_connecting............: avg=6.78µs  min=0s       med=0s      max=2.92ms p(90)=0s      p(95)=0s      p(99)=440.85µs
+     http_req_duration..............: avg=12.44ms min=0s       med=11.3ms  max=5.09s  p(90)=28.34ms p(95)=35.05ms p(99)=47.93ms 
+       { expected_response:true }...: avg=12.33ms min=19.79µs  med=11.3ms  max=5.09s  p(90)=28.34ms p(95)=35.04ms p(99)=47.9ms  
+   ✓ http_req_failed................: 0.01%  ✓ 26         ✗ 223048
+     http_req_receiving.............: avg=30.08µs min=0s       med=21.45µs max=3.17ms p(90)=54.79µs p(95)=69.04µs p(99)=114.16µs
+     http_req_sending...............: avg=5.23µs  min=0s       med=3.91µs  max=2.32ms p(90)=8.66µs  p(95)=10.37µs p(99)=22µs    
+     http_req_tls_handshaking.......: avg=0s      min=0s       med=0s      max=0s     p(90)=0s      p(95)=0s      p(99)=0s      
+     http_req_waiting...............: avg=12.41ms min=0s       med=11.26ms max=5.09s  p(90)=28.3ms  p(95)=35.01ms p(99)=47.87ms 
+     http_reqs......................: 223074 743.026283/s
+     iteration_duration.............: avg=13.44ms min=507.79µs med=11.36ms max=10.16s p(90)=28.4ms  p(95)=35.12ms p(99)=48.03ms 
+     iterations.....................: 223048 742.93968/s
+     vus............................: 10     min=10       max=10  
+     vus_max........................: 10     min=10       max=10  
+
+
+running (5m00.2s), 00/10 VUs, 223048 complete and 0 interrupted iterations
+mixed_read_write ✓ [ 100% ] 10 VUs  5m0s

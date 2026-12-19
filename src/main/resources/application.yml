@@ -12,6 +12,7 @@ spring:
       minimum-idle: 1
       connection-timeout: 5000
       validation-timeout: 2000
+      connection-init-sql: SET lock_timeout = '${LEDGER_DB_LOCK_TIMEOUT:2s}'; SET statement_timeout = '${LEDGER_DB_STATEMENT_TIMEOUT:10s}'
   flyway:
     enabled: true
     url: ${LEDGER_FLYWAY_URL:${LEDGER_DB_URL:jdbc:postgresql://localhost:5432/ledger}}
