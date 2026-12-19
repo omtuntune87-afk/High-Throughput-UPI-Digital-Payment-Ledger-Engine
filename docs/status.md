@@ -3,12 +3,12 @@
 This file tracks implementation status factually.  
 Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 
-**Last updated:** 2026-12-19 (hardening addendum items 1-8 TESTED locally; CI green through item 7; item 8 CI pending)
+**Last updated:** 2026-12-19 (hardening addendum items 1-8 TESTED; CI verify green through item 8)
 
 ## Summary
 
 - Phases 1-8 implemented/tested (simulated) per earlier entries below.
-- Hardening addendum items 1-8 implemented with real local evidence. CI verify green for item 5 (`a8476af`, 50473337212) and items 6-7 (`f4d9cfd`, 50478324945). Item 8 local full `./mvnw clean verify` passed (26 unit + 36 integration tests, 0 failures/errors); commit/push + CI confirmation pending.
+- Hardening addendum items 1-8 implemented with real local evidence. CI verify green for item 5 (`a8476af`, 50473337212), items 6-7 (`f4d9cfd`, 50478324945), and item 8 (`4f29ec9`, 50480665991). Final local `./mvnw clean verify` passed (26 unit + 36 integration tests, 0 failures/errors).
 - Remaining unresolved work (not falsely claimed done): 5-minute k6 suite for 4 scenarios, blocking HIGH/CRITICAL dependency/container-image scan gate, fresh-clone demo run.
 - No real NPCI/UPI/bank integration; no production/compliance claims.
 
@@ -161,5 +161,5 @@ Allowed states: **PLANNED**, **IMPLEMENTED**, **TESTED**, **SIMULATED**.
 
 ### Addendum item 8 - Mockito Java agent configured (TESTED)
 - Added `maven-dependency-plugin` `properties` goal and configured Surefire/Failsafe `argLine` to `-javaagent:${org.mockito:mockito-core:jar} @{argLine}` so Mockito is loaded as an agent (keeps JaCoCo's injected `@{argLine}`).
-- Evidence (local): `./mvnw -o -Dtest='KafkaOutboxPublisherMockTest,LedgerEventConsumerMockTest' -DfailIfNoSpecifiedTests=false test` showed no Mockito self-attach/dynamic-agent warning. Full `./mvnw clean verify` => BUILD SUCCESS (26 unit + 36 integration tests, 0 failures, 0 errors); log contained zero Mockito self-attach/dynamic-agent warnings.
-- Next step: final docs/report update (`docs/overnight-report.md`, README/status consistency), then commit/push/confirm CI green. Unresolved earlier work remains: 5-minute k6 suite for 4 scenarios, blocking HIGH/CRITICAL dependency/container-image scan gate, fresh-clone demo run.
+- Evidence (local): `./mvnw -o -Dtest='KafkaOutboxPublisherMockTest,LedgerEventConsumerMockTest' -DfailIfNoSpecifiedTests=false test` showed no Mockito self-attach/dynamic-agent warning. Full `./mvnw clean verify` => BUILD SUCCESS (26 unit + 36 integration tests, 0 failures, 0 errors); log contained zero Mockito self-attach/dynamic-agent warnings. CI verify for commit `4f29ec9` green (run 50480665991).
+- Next step: unresolved earlier work remains (not completed in this pass): 5-minute k6 suite for 4 scenarios, blocking HIGH/CRITICAL dependency/container-image scan gate, fresh-clone demo run.

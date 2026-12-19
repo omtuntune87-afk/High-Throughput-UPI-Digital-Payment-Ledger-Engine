@@ -35,29 +35,24 @@ All planned phases (1-8) were implemented in this repository as a **SIMULATED** 
 | Fraud rules/alerts | IMPLEMENTED/TESTED (SIMULATED rules) |
 | Notifications/audit/integrity/settlement | IMPLEMENTED/TESTED (SIMULATED delivery) |
 | Admin dashboard/Prometheus/Grafana | IMPLEMENTED (local/SIMULATED) |
-| Chaos failure test (kill DB mid-tx) | TESTED (FailureChaosIT) |
-| k6 load test | TESTED/RUN (local) - see `docs/perf/report.md` |
+| Chaos failure test (Postgres stop/restart during in-flight payment) | TESTED (FailureChaosIT, Docker stop/start, same data volume) |
+| k6 load test | TESTED/RUN (local, 20s) - see `docs/perf/report.md` (5-min 4-scenario suite NOT run) |
 | Backup/restore drill | TESTED/RUN (local) - see `docs/backup-restore-drill.md` |
 
-## Real verify result
-- Command: `./mvnw -o clean verify`
-- Result: **BUILD SUCCESS** (2026-12-18, local)
-- Totals: Surefire **22 tests, 0 failures, 0 errors, 0 skipped**; Failsafe **25 tests, 0 failures, 0 errors, 0 skipped**.
+## Real verify result (latest local)
+- Command: `./mvnw clean verify`
+- Result: **BUILD SUCCESS** (2026-12-19, local)
+- Totals: Surefire **26 tests, 0 failures, 0 errors, 0 skipped**; Failsafe **36 tests, 0 failures, 0 errors, 0 skipped**. JaCoCo coverage check passed.
 
 ## CI
-- Latest verify run (green): https://github.com/omtuntune87-afk/High-Throughput-UPI-Digital-Payment-Ledger-Engine/actions/runs/50359938522
-- Latest security-scan run (green, report/non-blocking): https://github.com/omtuntune87-afk/High-Throughput-UPI-Digital-Payment-Ledger-Engine/actions/runs/50359938781
-- Note: initial security-scan workflow failed due to Trivy action version/rate-limit issue; fixed in `b4ae56a`.
+- Latest verify run (green, commit `f4d9cfd`): https://github.com/omtuntune87-afk/High-Throughput-UPI-Digital-Payment-Ledger-Engine/actions/runs/50478324945
+- Latest security-scan run (green, report/non-blocking): https://github.com/omtuntune87-afk/High-Throughput-UPI-Digital-Payment-Ledger-Engine/actions/runs/50478324982
+- Note: initial security-scan workflow failed earlier due to Trivy action version/rate-limit issue; fixed in `b4ae56a`. Scan remains report-only (not a blocking HIGH/CRITICAL gate).
 
-## Blockers
-- No blocking code defects recorded. See `docs/BLOCKERS.md` (none).
-- Limits (not blockers): real Kafka broker smoke not run (mock Kafka used in tests); rate limiting is per-instance in-memory; container/dependency scans are report-only.
-
-## Next steps
-- Run real Kafka broker smoke (Testcontainers Kafka) and a kill-Kafka-mid-publish chaos test.
-- Add distributed rate limiting (Redis) if multi-instance needed.
-- Add full container image build/scan in CI and address high/critical CVEs.
-- Expand k6 scenarios (multi-account, mixed read/write, soak) and capture before/after tuning.
+## Blockers / unresolved work
+- No blocking code defects recorded in `docs/BLOCKERS.md`.
+- Unresolved (honest): 5-minute k6 suite for 4 scenarios not run (only 20s run recorded); no blocking HIGH/CRITICAL dependency/container-image scan gate; fresh-clone demo script not executed in this pass.
+- Limits: SIMULATED only (no real NPCI/UPI/bank/PSP). Rate limiting is per-instance in-memory. Kafka tested with Testcontainers/local broker only.
 
 ## Evidence
 - `docs/status.md`
@@ -82,12 +77,33 @@ All planned phases (1-8) were implemented in this repository as a **SIMULATED** 
 - Added JaCoCo report + coverage check in verify (passes).
 - Added ADR 009, API versioning/secrets/partitioning docs, README "what is/isn't implemented" table.
 
-### Not fully completed (honest)
-- Real Testcontainers Kafka broker test (publish/consume/duplicate/poison DLQ, stop Kafka mid-publish): **PLANNED** (mock KafkaTemplate + real Postgres idempotency/DLQ logic test exists).
-- Stop/restart Postgres container during ongoing payment load then reconcile: **PLANNED** (DB mid-transaction kill chaos test exists).
+### Not fully completed before addendum (honest)
+- Real Testcontainers Kafka broker test (publish/consume/duplicate/poison DLQ, stop Kafka mid-publish): was **PLANNED** at this point.
+- Stop/restart Postgres container during ongoing payment load then reconcile: was **PLANNED** at this point.
 - 5-minute k6 suite (4 scenarios): **PLANNED/PARTIAL** (20s real run recorded in `docs/perf/report.md`; suite scripts not expanded to 5-min runs).
-- Dependency/container scan blocking for HIGH/CRITICAL: **PARTIAL** (Trivy workflow exists; set to report/non-blocking after CI 429/action issues; ignore policy documented). Container image build+scan not added.
+- Dependency/container scan blocking for HIGH/CRITICAL: **PARTIAL** (Trivy workflow exists; report/non-blocking; ignore policy documented). Container image build+scan not added.
 - Full demo script from fresh clone: **NOT RUN** in this pass.
 
-### Verification
+### Verification (this pass)
 - `./mvnw clean verify` => BUILD SUCCESS (2026-12-19 local). Surefire 22, Failsafe 27, 0 failures, 0 errors, 0 skipped. JaCoCo coverage check passed.
+
+## Hardening addendum (2026-12-19, items 1-8)
+
+Completed and verified locally (SIMULATED):
+- Item 1: disabled Boot default generated security user (`UserDetailsServiceAutoConfiguration` excluded); context test proves no default user.
+- Item 2: Springdoc disabled by default; dev-profile test proves `/v3/api-docs` and Swagger UI exposed only when `dev` is active.
+- Item 3: jqwik property test set to 500 tries (and added concurrent transfer/refund/failed-payment/no-journal invariants). Evidence: `LedgerPropertyTest` 500 tries passed; an injected bug (skip balance projection) failed as expected, then was removed and 500-try run passed.
+- Item 4: `ledger.scheduling.enabled` master property gates outbox/recovery/ops schedulers; disabled-by-default test and enabled-with-master test.
+- Item 5: real Flyway migration `V6__restrict_ledger_app_privileges.sql` revokes UPDATE/DELETE on posted journal tables for `ledger_app`; integration tests prove restricted role, immutability, and commit-time unbalanced-journal rejection.
+- Item 6: `FailureChaosIT` restarts Postgres (Docker stop/start, same data volume) during an in-flight locked transfer; after restart reconciliation has no mismatches and same Idempotency-Key retry yields one SUCCESS / one transaction / one journal; replay returns same transaction.
+- Item 7: real Testcontainers Kafka broker IT (`apache/kafka-native:3.8.0`) covers publish/consume, duplicate delivery idempotency (`processed_events`), malformed-message DLQ, and broker restart leaving outbox unpublished until retry succeeds. Fast mock tests retained (`@Tag("fast")`). Publisher waits for broker ack outside DB transaction; consumer no longer wraps DLQ network send in a DB transaction.
+- Item 8: Mockito configured as Surefire/Failsafe Java agent (`-javaagent:${org.mockito:mockito-core:jar} @{argLine}`) with dependency-plugin properties; self-attach warning removed.
+
+Verification:
+- Final local: `./mvnw clean verify` => BUILD SUCCESS (2026-12-19). Surefire 26, Failsafe 36, 0 failures, 0 errors, 0 skipped. JaCoCo check passed.
+- CI green: item 5 `a8476af` verify run 50473337212; items 6-7 `f4d9cfd` verify run 50478324945; item 8 `4f29ec9` verify run 50480665991.
+
+Still unresolved (do not claim done):
+- 5-minute k6 suite for all 4 scenarios (transfer success, concurrent overspend, duplicate idempotency, get-balance) with real recorded output.
+- Blocking HIGH/CRITICAL dependency/container-image scan gate.
+- Fresh-clone demo run recorded end-to-end.
