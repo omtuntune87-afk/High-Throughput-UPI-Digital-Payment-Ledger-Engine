@@ -40,7 +40,7 @@ class Phase45LedgerPaymentIT extends PostgresIntegrationTest {
         jdbc.sql("DELETE FROM ledger.refunds").update();
         jdbc.sql("DELETE FROM ledger.transaction_status_history").update();
         jdbc.sql("DELETE FROM ledger.payment_requests").update();
-        jdbc.sql("DELETE FROM ledger.transactions").update();
+        executeAsSuperuser("DELETE FROM ledger.transactions");
         jdbc.sql("DELETE FROM ledger.idempotency_records").update();
         // balances/ledger_accounts may be referenced by immutable journal lines; delete only unreferenced.
         jdbc.sql("""

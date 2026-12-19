@@ -44,7 +44,7 @@ class Phase3AuthAccountIT extends PostgresIntegrationTest {
         jdbc.sql("DELETE FROM ledger.refunds").update();
         jdbc.sql("DELETE FROM ledger.transaction_status_history").update();
         jdbc.sql("DELETE FROM ledger.payment_requests").update();
-        jdbc.sql("DELETE FROM ledger.transactions").update();
+        executeAsSuperuser("DELETE FROM ledger.transactions");
         jdbc.sql("DELETE FROM ledger.idempotency_records").update();
         jdbc.sql("""
                 DELETE FROM ledger.account_balances

@@ -40,7 +40,7 @@ class Phase6IntegritySettlementIT extends PostgresIntegrationTest {
         jdbc.sql("DELETE FROM ledger.refunds").update();
         jdbc.sql("DELETE FROM ledger.transaction_status_history").update();
         jdbc.sql("DELETE FROM ledger.payment_requests").update();
-        jdbc.sql("DELETE FROM ledger.transactions").update();
+        executeAsSuperuser("DELETE FROM ledger.transactions");
         jdbc.sql("DELETE FROM ledger.idempotency_records").update();
         jdbc.sql("DELETE FROM ledger.account_balances WHERE ledger_account_id NOT IN (SELECT id FROM ledger.ledger_accounts WHERE code IN ('SYSTEM_CASH','SUSPENSE','MERCHANT_CLEARING'))").update();
         jdbc.sql("DELETE FROM ledger.ledger_accounts WHERE code NOT IN ('SYSTEM_CASH','SUSPENSE','MERCHANT_CLEARING') AND NOT EXISTS (SELECT 1 FROM ledger.journal_lines jl WHERE jl.ledger_account_id = ledger.ledger_accounts.id)").update();
@@ -83,15 +83,25 @@ class Phase6IntegritySettlementIT extends PostgresIntegrationTest {
         assertThat(s.get("status")).isEqualTo("BALANCED");
         assertThat(((Number) s.get("totalDebits")).longValue()).isEqualTo(((Number) s.get("totalCredits")).longValue());
 
-        // integrity detects manual corruption
+        // integrity detects manual corruption: corrupt with superuser/migrator-privileged connection,
+        // then call the REAL production path (admin endpoint -> IntegrityService -> LedgerRepository.findBalanceMismatches).
         UUID someLedgerAccountId = jdbc.sql("SELECT ledger_account_id FROM ledger.account_balances WHERE balance > 0 LIMIT 1").query(UUID.class).single();
-        jdbc.sql("UPDATE ledger.account_balances SET balance = balance + 1 WHERE ledger_account_id=:id").param("id", someLedgerAccountId).update();
+        try (var conn = superuserConnection(); var st = conn.createStatement()) {
+            st.executeUpdate("UPDATE ledger.account_balances SET balance = balance + 1 WHERE ledger_account_id='" + someLedgerAccountId + "'");
+        }
         MvcResult bad = mockMvc.perform(get("/api/v1/admin/integrity/mismatches").header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
         Map badBody = read(bad);
         assertThat(badBody.get("ok")).isEqualTo(false);
+        assertThat(((Number) badBody.get("count")).intValue()).isGreaterThan(0);
         // restore so shared test DB is not left corrupted
-        jdbc.sql("UPDATE ledger.account_balances SET balance = balance - 1 WHERE ledger_account_id=:id").param("id", someLedgerAccountId).update();
+        try (var conn = superuserConnection(); var st = conn.createStatement()) {
+            st.executeUpdate("UPDATE ledger.account_balances SET balance = balance - 1 WHERE ledger_account_id='" + someLedgerAccountId + "'");
+        }
+    }
+
+    private java.sql.Connection superuserConnection() throws Exception {
+        return java.sql.DriverManager.getConnection(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
     }
 
     private UserCtx register(String email) throws Exception {
